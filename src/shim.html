@@ -280,8 +280,10 @@ async function iniciarSessao(sessao) {
   // funcionário: só entra depois de aceitar o termo de uso e sigilo (uma vez por versão do texto)
   if (me.papel !== 'dono') {
     const { data: ac, error: e2 } = await sb.from('termo_aceites').select('aceito_em').eq('user_id', sessao.user.id).eq('versao', TERMO.versao).maybeSingle();
-    if (e2) { tela('login-falha', 'Não foi possível conferir o termo de uso. Confira a internet e tente de novo.'); return; }
-    if (!ac) { tela('f-termo'); return; }
+    // tabela do termo ainda não criada no banco (aguarda a aprovação do dono): entra sem pedir o termo
+    const semTabela = e2 && (e2.code === '42P01' || e2.code === 'PGRST205' || /termo_aceites/.test(String(e2.message)));
+    if (e2 && !semTabela) { tela('login-falha', 'Não foi possível conferir o termo de uso. Confira a internet e tente de novo.'); return; }
+    if (!ac && !semTabela) { tela('f-termo'); return; }
     PBR.eu.termo = ac.aceito_em;
   }
   entrarNoSistema();
@@ -374,9 +376,9 @@ PBR.renderConta = async () => {
   renderTrava();
   eq.innerHTML = '<p class="muted" style="margin:0">Carregando…</p>';
   try {
-    const [{ lista }, aceites] = await Promise.all([acaoEquipe({ acao: 'listar' }), sb.from('termo_aceites').select('user_id,versao,aceito_em').then(r => r.data || [], () => [])]);
-    const aceite = id => aceites.filter(a => a.user_id === id && a.versao === TERMO.versao).map(a => a.aceito_em)[0];
-    const txtTermo = p => p.papel === 'dono' ? '' : aceite(p.user_id) ? ' · aceitou o termo em ' + esc(quando(aceite(p.user_id))) : ' · <span style="color:var(--red-ink)">ainda não aceitou o termo</span>';
+    const [{ lista }, aceites] = await Promise.all([acaoEquipe({ acao: 'listar' }), sb.from('termo_aceites').select('user_id,versao,aceito_em').then(r => r.error ? null : (r.data || []), () => null)]);
+    const aceite = id => (aceites || []).filter(a => a.user_id === id && a.versao === TERMO.versao).map(a => a.aceito_em)[0];
+    const txtTermo = p => p.papel === 'dono' || !aceites ? '' : aceite(p.user_id) ? ' · aceitou o termo em ' + esc(quando(aceite(p.user_id))) : ' · <span style="color:var(--red-ink)">ainda não aceitou o termo</span>';
     eq.innerHTML = (lista || []).map(p => `<div class="pessoa"><div><b>${esc(p.nome || p.email)}</b><small>${esc(p.email)} · ${p.papel === 'dono' ? 'dono' : 'funcionário'}${p.ultimo ? ' · entrou em ' + new Date(p.ultimo).toLocaleDateString('pt-BR') : ' · ainda não entrou'}${txtTermo(p)}</small></div>
       <div class="acoes">${p.user_id !== PBR.eu.id ? `<button class="btn sm" type="button" data-acao="pbr-redef" data-id="${esc(p.user_id)}">Nova senha</button><button class="btn sm ghost" type="button" data-acao="pbr-remover" data-id="${esc(p.user_id)}">Remover</button>` : '<span class="muted" style="font-size:12.5px">você</span>'}</div></div>`).join('') +
       `<div class="form-g3" style="margin-top:10px"><label class="f">Nome<input class="inp" id="a-p-nome"></label><label class="f">E-mail<input class="inp" type="email" id="a-p-email"></label><label class="f">Senha inicial<input class="inp" type="text" id="a-p-senha" placeholder="mín. 8, letras e números" autocomplete="off"></label></div>
