@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-urv6eMzHayDtviLSVqmLvRMQLPQoepsSd/nu5cO8DQc='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-nY+mnTbH2ajKDmC4b9pNOqwVAfImz7vU62SvlQyp/BE='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <style id="sem-moldura">html{display:none!important}</style>
 <script>if (window.top === window.self) document.getElementById('sem-moldura').remove();</script>
@@ -1095,7 +1095,7 @@ body.tem-aviso .topo .status{margin-right:52px}
             <label class="f">Nome ou razão social<input class="inp" id="nf-nome" list="nf-clientes" autocomplete="off"><datalist id="nf-clientes"></datalist></label>
             <label class="f">E-mail (opcional)<input class="inp" id="nf-email" type="email" autocomplete="off"></label>
             <label class="f">Telefone (opcional)<input class="inp" id="nf-tel" inputmode="tel" autocomplete="off"></label>
-            <label class="f">Placa do veículo (opcional)<input class="inp mono" id="nf-placa" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC1D23"></label>
+            <label class="f">Placa do veículo (opcional)<input class="inp mono" id="nf-placa" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC1D23"></label><p class="nf-info" id="nf-placa-st" role="status"></p>
             <label class="f"><span id="nf-comp-t">Data do serviço</span><input class="inp" id="nf-comp" type="date"></label>
           </div>
           <p class="nf-info" id="nf-doc-st"></p></div></div>
@@ -5076,7 +5076,7 @@ function preencherNfForm() {
   $('#nf-doc').value = nf.doc ? fmtDocBR(nf.doc) : ''; $('#nf-nome').value = nf.nome; $('#nf-email').value = nf.email; $('#nf-tel').value = nf.tel;
   $('#nf-placa').value = nf.placa; $('#nf-comp').value = nf.comp; $('#nf-desc').value = nf.desc;
   $('#nf-av-nome').value = ''; $('#nf-av-qtd').value = '1'; $('#nf-av-vu').value = '';
-  const st = $('#nf-doc-st'); st.className = 'nf-info'; st.textContent = '';
+  const st = $('#nf-doc-st'); st.className = 'nf-info'; st.textContent = ''; const sp = $('#nf-placa-st'); if (sp) sp.textContent = '';
 }
 // registros que já estão numa nota (preparada ou emitida)
 function refsEmNota(exceto) { const m = new Map(); for (const [id, n] of S.nfs) { if (id === exceto || n.status === 'cancelada') continue; for (const it of (n.itens || [])) if (it.ref) m.set(it.ref, { ...n, id }); } return m; }
@@ -5209,6 +5209,27 @@ VIEWS.nfse = () => {
   renderNfQuem(); renderNfTipo(); renderNfItens(); renderNfPrevia(); renderNfTabela(); renderNfClientes();
 };
 let nfDocTimer = null;
+// placa digitada: procura o cliente no que já está no sistema (clientes, notas fiscais, retornos) e completa só os campos vazios
+const placaLimpa = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function clientePorPlaca(pl) {
+  if (!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(pl)) return null;
+  let r = null; const usa = (o, t) => { if (o && (!r || (t || 0) > r.t)) r = { ...o, t: t || 0 }; };
+  for (const c of S.clientes.values()) if ((c.placas || []).some(x => placaLimpa(x) === pl)) usa({ doc: c.doc, nome: c.nome, email: c.email, tel: c.tel, fonte: 'cadastro de clientes' }, c.atualizadoEm);
+  for (const n of S.nfs.values()) { const t = n.tomador; if (n.status !== 'cancelada' && t && placaLimpa(t.placa) === pl) usa({ doc: t.doc, nome: t.nome, email: t.email, tel: t.tel, fonte: 'nota fiscal anterior' }, n.atualizadoEm || n.criadoEm); }
+  if (!r) for (const o of S.retornos.values()) if (placaLimpa(o.placa) === pl) usa({ nome: o.nome, tel: o.tel, veiculo: o.veiculo, fonte: 'retornos' }, Date.parse(o.feito) || 1);
+  return r;
+}
+function nfPlacaMudou() {
+  const nf = S.nf, st = $('#nf-placa-st'); if (!st) return;
+  const c = clientePorPlaca(placaLimpa(nf.placa));
+  if (!c) { st.innerHTML = ''; return; }
+  const pre = (id, k, v) => { const el = $('#' + id); if (v && el && !el.value.trim()) { el.value = v; nf[k] = v; return 1; } return 0; };
+  let n = 0;
+  if (c.doc && pre('nf-doc', 'doc', fmtDocBR(c.doc))) { nf.doc = docLimpo(c.doc); n++; nfDocMudou(); }
+  n += pre('nf-nome', 'nome', c.nome) + pre('nf-email', 'email', c.email) + pre('nf-tel', 'tel', c.tel);
+  st.innerHTML = `Cliente achado pela placa (${esc(c.fonte)}): <b>${esc(c.nome || '')}</b>${c.veiculo ? ' · ' + esc(c.veiculo) : ''}${n ? '' : ' · campos já preenchidos, nada mudou'}${c.doc ? '' : ' · sem CPF/CNPJ salvo, digite'}`;
+  if (n) renderNfPrevia();
+}
 function nfDocMudou() {
   const nf = S.nf, d = nf.doc, st = $('#nf-doc-st'); clearTimeout(nfDocTimer);
   const msg = (h, erro) => { st.className = 'nf-info' + (erro ? ' erro' : ''); st.innerHTML = h; };
@@ -5688,7 +5709,7 @@ function ligarUI() {
       else if (tg.id === 'nf-nome') { nf.nome = v; const c = !nf.doc && [...S.clientes.values()].find(x => x.nome && x.nome === v.trim()); if (c) { nf.doc = c.doc; $('#nf-doc').value = fmtDocBR(c.doc); nfDocMudou(); } }
       else if (tg.id === 'nf-email') nf.email = v;
       else if (tg.id === 'nf-tel') nf.tel = v;
-      else if (tg.id === 'nf-placa') { nf.placa = v; nfAtualizarDesc(); }
+      else if (tg.id === 'nf-placa') { nf.placa = v; nfAtualizarDesc(); nfPlacaMudou(); }
       else if (tg.id === 'nf-comp') nf.comp = v || hoje();
       else if (tg.id === 'nf-desc') { nf.desc = v; nf.descManual = true; }
       renderNfPrevia();
