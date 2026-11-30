@@ -284,7 +284,7 @@ async function iniciarSessao(sessao) {
     const semTabela = e2 && (e2.code === '42P01' || e2.code === 'PGRST205' || /termo_aceites/.test(String(e2.message)));
     if (e2 && !semTabela) { tela('login-falha', 'Não foi possível conferir o termo de uso. Confira a internet e tente de novo.'); return; }
     if (!ac && !semTabela) { tela('f-termo'); return; }
-    PBR.eu.termo = ac.aceito_em;
+    PBR.eu.termo = ac ? ac.aceito_em : null;
   }
   entrarNoSistema();
 }
