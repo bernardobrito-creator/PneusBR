@@ -1224,11 +1224,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const safeUrl = u => { try { const x = new URL(String(u ?? '').trim()); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch { return ''; } };
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const COMPACT = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
-// Código da loja: os valores em R$ (menos o preço de venda) aparecem em letras. 1=T 2=R 3=E 4=P 5=N 6=I 7=A 8=Y 9=K 0=S
-const CODIGO = 'STREPNIAYK';
-const codificar = x => String(x).replace(/\d/g, d => CODIGO[d]);
-// nas telas com senha (depois de liberadas) os números aparecem normais; no resto, em letras
-const cod = x => (TELAS_REVELA.includes(S.tab) && telasLivres()) ? String(x) : codificar(x);
+// Código de letras (TREPNIAYKS) retirado a pedido do dono em 30/11/2026: o sistema é só da administração, todos os valores em número
+const cod = x => String(x);
 const moneyV = v => (v == null || !isFinite(v)) ? '—' : BRL.format(v); // preço de venda: sempre em número
 const money = v => (v == null || !isFinite(v)) ? '—' : cod(BRL.format(v));
 const sinal = v => (v > 0 ? '+' : v < 0 ? '−' : '') + cod(BRL.format(Math.abs(v || 0)));
@@ -1237,7 +1234,7 @@ const valorIt = (it, v) => ehVenda(it) ? moneyV(v) : money(v);
 const qn = v => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const pct = v => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
 const mk = v => (v == null || !isFinite(v)) ? '—' : '× ' + cod(Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 }));
-const pctC = v => (v == null || !isFinite(v)) ? '—' : cod(pct(v)); // margem e lucro em %: também em letras
+const pctC = v => (v == null || !isFinite(v)) ? '—' : cod(pct(v));
 const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
 const r3 = v => Math.round((v + Number.EPSILON) * 1000) / 1000;
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
