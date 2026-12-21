@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-urv6eMzHayDtviLSVqmLvRMQLPQoepsSd/nu5cO8DQc='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-pLhcB2Q2h0BxVM9AG3kpZ0Hc6cw3os+uuNDFzcrhWC4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <style id="sem-moldura">html{display:none!important}</style>
 <script>if (window.top === window.self) document.getElementById('sem-moldura').remove();</script>
@@ -742,6 +742,21 @@ body.tem-aviso .topo .status{margin-right:52px}
   .sec-h h1{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* lançar rápido e onde caiu (21/12/2026) */
+.rap-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rap-bar .btn{white-space:normal;max-width:100%;text-align:left}
+.rap-txt{width:100%;min-height:120px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.5}
+.rap-l{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.rap-l.erro{border-color:var(--red)}
+.rap-l .orig{font-family:'JetBrains Mono',monospace;font-size:12px;opacity:.75;margin-bottom:8px;word-break:break-word}
+.rap-campos{display:flex;flex-wrap:wrap;gap:8px}
+.rap-campos .f{flex:1 1 120px;min-width:0}
+.rap-campos .f.larga{flex:2 1 220px}
+.rap-campos .inp{width:100%;min-width:0}
+.rap-campos .f.falta .inp{border-color:var(--red)}
+.rap-msg{font-size:13px;margin-top:6px}
+.rap-msg .e{color:var(--red)}
+.rap-mic[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
 </style>
 <script>try{var t=JSON.parse(localStorage.getItem('pbr.tema'));if(t==='claro'||t==='escuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
 </head>
@@ -846,6 +861,8 @@ body.tem-aviso .topo .status{margin-right:52px}
           <div class="linha-opc" id="linha-quem"><span class="eyebrow">Quem fez</span><div class="chips quem-chips" id="quem-chips"></div></div>
           <div class="linha-opc" id="linha-serv"><span class="eyebrow">Serviços</span><div class="chips serv-chips" id="serv-chips"></div></div>
           <div class="linha-opc" id="linha-pg"><span class="eyebrow">Pagamento</span><div class="chips pg-chips" id="pagamentos"></div></div>
+          <div class="linha-opc" id="linha-lugar"><span class="eyebrow">Onde caiu</span><div class="chips" id="lugares"></div></div>
+          <div class="rap-bar"><button class="btn" type="button" data-acao="rap-abrir"><svg class="i"><use href="#ic-chat"/></svg>Lançar rápido (colar ou falar)</button></div>
           <p class="dica"><kbd>3*12071</kbd> registra 3 unidades · <kbd>+</kbd> ou <kbd>-</kbd> e Enter troca o modo · venda fiado: <a href="#receber">nota a receber</a></p>
         </div>
         <div id="ultimo"></div>
@@ -1589,6 +1606,20 @@ const parcOk = n => PARCELAS.includes(Number(n)) ? Number(n) : 3;
 const FORMAS_CAIXA = [...PAGAMENTOS, ['parcelado', 'Parcelado'], ['banco', 'Banco / boleto']];
 const PG_NOME = { ...Object.fromEntries(FORMAS_CAIXA), prazo: 'A prazo' };
 const pgNome = it => it && it.pg === 'parcelado' && it.parc ? `Parcelado ${it.parc}x` : (PG_NOME[it?.pg] || '');
+// onde o dinheiro caiu (pedido do dono, 21/12/2026). Só três pessoas recebem de cliente: a Brenda (conta dela, débito e a
+// maquininha de crédito dos 3 CNPJs), o Bernardo (conta dele) e o caixa físico (espécie, que às vezes vai para a Brenda ou o José).
+// Fica no item em `conta` = lugar-forma (ex.: brenda-cred), o mesmo formato dos lançamentos que o Claude fez pela conversa.
+const LUGARES = [['brenda', 'Brenda'], ['bernardo', 'Bernardo'], ['caixa', 'Caixa físico'], ['jose', 'José']];
+const LUGAR_NOME = Object.fromEntries(LUGARES);
+const PG_CURTO = { dinheiro: 'din', pix: 'pix', debito: 'deb', credito: 'cred', parcelado: 'cred', banco: 'banco', prazo: 'prazo' };
+const lugarDe = it => { const c = String(it?.conta || '').split('-')[0]; return LUGAR_NOME[c] ? c : null; };
+function lugarPadrao(pg) {
+  if (pg === 'debito' || pg === 'credito' || pg === 'parcelado') return 'brenda';
+  if (pg === 'dinheiro') return 'caixa';
+  if (pg === 'pix') return /^brenda/.test(norm(S.meuNome || '')) ? 'brenda' : 'bernardo';
+  return null;
+}
+function marcarConta(it, lugar) { const l = lugar || lugarPadrao(it.pg); if (l && it.pg) it.conta = l + '-' + (PG_CURTO[it.pg] || it.pg); return it; }
 const CATS = {
   receita: ['Serviço avulso', 'Venda avulsa', 'Suprimento de caixa', 'Outras receitas'],
   despesa: ['Fornecedor', 'Aluguel', 'Energia e água', 'Internet e telefone', 'Salários', 'Impostos', 'Retirada (sangria)', 'Outras despesas']
@@ -2106,6 +2137,172 @@ function valorUnit(p, tipo, motivo, pg) {
 // preço que aparece nas listas do Registrar: o a prazo quando a venda está no parcelado
 const precoAgora = p => S.modo === 'saida' && S.motivo.saida === 'venda' && S.pg === 'parcelado' ? p.prazo : p.preco;
 
+/* ================= lançar rápido (pedido do dono, 21/12/2026) =================
+   Cola (ou fala) as mensagens do grupo Caixa Pneus BR, uma por linha, e confere antes de lançar.
+   Ex.: "Alinha 80 cred fabio", "Alinhamento e balanceamento 150 Pix Brenda", "pastilha 350 c220 cred lucas", "alinh 70 din na brenda".
+   Cada linha: valor (o maior número), forma, quem fez (mecânico), onde caiu (nome depois da forma, de "na", "conta"...),
+   custo da peça ("c220" ou "custo 220"). Serviço é reconhecido pelos serviços cadastrados; o resto vira peça (com custo) ou fica para escolher. */
+const RAP_FORMA = { pix: 'pix', deb: 'debito', debito: 'debito', debit: 'debito', cred: 'credito', credito: 'credito', cartao: 'credito', din: 'dinheiro', dinh: 'dinheiro', dinheiro: 'dinheiro', especie: 'dinheiro', esp: 'dinheiro', parc: 'parcelado', parcelado: 'parcelado' };
+const RAP_LUGAR = { brenda: 'brenda', bernardo: 'bernardo', jose: 'jose', pai: 'jose', brito: 'jose', caixa: 'caixa' };
+const RAP_ANTES_LUGAR = new Set(['na', 'no', 'conta', 'com', 'pra', 'para', 'caiu', ...Object.keys(RAP_FORMA)]);
+const RAP_ENCHE = new Set(['mao', 'de', 'obra', 'do', 'da', 'dos', 'das', 'e', 'r', 'rs', 'reais', 'na', 'no', 'com', 'conta', 'por', 'pago', 'pagou', 'recebido', 'foi', 'o', 'a', 'os', 'as', 'em', 'grupo', 'pra', 'para', 'caiu', 'mais', 'fez']);
+const RAP_QUEM_EXTRA = { bicudo: 'claudio', bicuda: 'claudio', claudio: 'claudio', vinicius: 'fabio', fabio: 'fabio', lucas: 'lucas', bernardo: 'bernardo' };
+function rapQuemMapa() {
+  const m = {};
+  for (const x of integrantes()) { if (x.socio || x.id === 'brenda' || x.ativo === false) continue; for (const n of [x.id, x.nome, x.nomeCompleto]) { const w = norm(n || '').split(' ')[0]; if (w) m[w] = x.id; } }
+  for (const [k, v] of Object.entries(RAP_QUEM_EXTRA)) if (integ(v) && integ(v).ativo !== false) m[k] = v;
+  return m;
+}
+function rapServico(palavras) {
+  // serviço só é reconhecido quando todas as palavras da mensagem batem com o nome dele (alinha → Alinhamento)
+  const ws = palavras.filter(w => w.length >= 3 && !/^\d+$/.test(w)); if (!ws.length) return null;
+  const bate = (w, sw) => sw === w || (w.length >= 4 && sw.startsWith(w)) || (sw.length >= 4 && w.startsWith(sw));
+  let melhor = null;
+  for (const s of servicosAtivos()) {
+    const sw = norm(s.nome).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(w => w.length >= 3);
+    if (!sw.length) continue;
+    const ok = ws.filter(w => sw.some(x => bate(w, x))).length;
+    if (ok !== ws.length) continue;
+    const sobra = sw.filter(x => !ws.some(w => bate(w, x))).length;
+    if (!melhor || sobra < melhor.sobra || (sobra === melhor.sobra && s.nome.length < melhor.s.nome.length)) melhor = { s, sobra };
+  }
+  return melhor ? melhor.s : null;
+}
+function lerLinhaRapida(orig) {
+  const toks = String(orig).replace(/r\$\s*/gi, ' ').split(/[\s;:/+()|]+|,(?!\d)/).filter(Boolean);
+  const quemMapa = rapQuemMapa();
+  const r = { orig: String(orig).trim(), valor: null, custo: null, pg: null, parc: null, lugar: null, quem: null, tipo: '', sid: '', nome: '' };
+  const nums = [], resto = [];
+  let prev = '';
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i], n = norm(t).replace(/[^a-z0-9.,]/g, '');
+    if (!n) continue;
+    let m;
+    if ((m = n.match(/^c(?:usto)?(\d[\d.]*(?:,\d+)?)$/))) { r.custo = parseNum(m[1]); prev = n; continue; }
+    if ((n === 'c' || n === 'custo') && /^\d/.test(toks[i + 1] || '')) { r.custo = parseNum(toks[++i]); prev = 'custo'; continue; }
+    if ((m = n.match(/^(\d)x$/))) { r.parc = Number(m[1]); if (!r.pg || r.pg === 'credito') r.pg = 'parcelado'; prev = n; continue; }
+    if (/^\d[\d.]*(,\d+)?$/.test(n)) { nums.push({ v: parseNum(n), i: resto.length, t }); prev = n; continue; }
+    const w = n.replace(/[.,]/g, '');
+    if (RAP_FORMA[w]) { const f = RAP_FORMA[w]; if (!(f === 'credito' && r.pg === 'parcelado')) r.pg = f; prev = w; continue; }
+    if (RAP_LUGAR[w] && (RAP_ANTES_LUGAR.has(prev) || w === 'brenda')) { r.lugar = RAP_LUGAR[w]; prev = w; continue; }
+    if (quemMapa[w] && w !== 'jose' && w !== 'pai') { if (!r.quem) r.quem = quemMapa[w]; prev = w; continue; }
+    resto.push(t); prev = w;
+  }
+  // valor: o último número de 10 para cima (os pequenos, como "2 pneus", ficam na descrição)
+  const grandes = nums.filter(x => x.v >= 10), escolhido = grandes.length ? grandes[grandes.length - 1] : (nums.length === 1 ? nums[0] : null);
+  if (escolhido) r.valor = escolhido.v;
+  for (const x of nums.filter(x => x !== escolhido).sort((p, q) => q.i - p.i)) resto.splice(x.i, 0, x.t);
+  const palavras = resto.map(t => norm(t).replace(/[^a-z0-9]/g, '')).filter(w => w && !RAP_ENCHE.has(w));
+  r.nome = resto.join(' ').replace(/\s+([.,])/g, '$1').replace(/^[\s.,-]+|[\s.,-]+$/g, '');
+  const s = rapServico(palavras);
+  if (s) { r.tipo = 'serv'; r.sid = s.id; r.nome = s.nome; }
+  else if (r.custo != null) r.tipo = 'peca';
+  if (r.nome) r.nome = r.nome.charAt(0).toUpperCase() + r.nome.slice(1);
+  if (r.pg === 'parcelado' && !r.parc) r.parc = 3;
+  if (r.tipo === 'serv' && r.valor == null && s && parseNum(s.preco) > 0) r.valor = parseNum(s.preco);
+  return r;
+}
+function lerRapido(txt) { return String(txt || '').split(/\n+/).map(l => l.replace(/^\s*\[[^\]]*\]\s*[^:]{0,40}:\s*/, '').replace(/^\s*\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*-\s*[^:]{0,40}:\s*/, '').trim()).filter(l => l && /[a-z]/i.test(l)).map(lerLinhaRapida); }
+function faltasRap(r) {
+  const e = [], av = [];
+  if (!r.tipo) e.push('serviço ou peça?');
+  if (!(r.valor > 0)) e.push('falta o valor');
+  if (!r.pg) e.push('falta a forma de pagamento');
+  if (!r.nome && !r.sid) e.push('falta o que foi');
+  if (r.tipo === 'serv' && !r.quem) av.push('sem quem fez (dá para ligar depois em Colaboradores)');
+  if (r.tipo === 'peca' && !(r.custo > 0)) av.push('sem custo: o lucro desta peça fica de fora');
+  return { e, av };
+}
+function abrirRapido() {
+  if (!S.podeEscrever) { toast('Seu acesso é só de leitura.', true); return; }
+  S.rap = S.rap || { txt: ls.get('rapTxt', ''), linhas: [], data: hoje() };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  abrirDrawer(`<div class="pn-h"><div><h2>Lançar rápido</h2><div class="sub">Cole as mensagens do grupo ou fale. Uma por linha: o que foi, valor, forma e quem fez. Peça com custo: <span class="mono">c220</span>. Exemplos: <span class="mono">alinh 80 pix fabio</span> · <span class="mono">pastilha 350 c220 cred lucas</span> · <span class="mono">alinh 70 din na brenda</span></div></div><button class="btn sm ghost" type="button" data-acao="fechar-drawer" aria-label="Fechar">${ico('x')}</button></div>
+    <div class="toolbar" style="align-items:flex-end"><label class="f">Dia do caixa<input class="inp" type="date" id="rap-data" value="${esc(S.rap.data || hoje())}" max="${hoje()}"></label>${SR ? `<button class="btn rap-mic" type="button" data-acao="rap-mic" aria-pressed="false">${ico('chat')}Falar</button>` : ''}</div>
+    <textarea class="inp rap-txt" id="rap-txt" placeholder="Alinha 80 cred fabio&#10;Alinhamento e balanceamento 150 Pix Brenda&#10;pastilha 350 c220 cred lucas">${esc(S.rap.txt || '')}</textarea>
+    <div class="toolbar"><button class="btn primary" type="button" data-acao="rap-ler">Conferir</button></div>
+    <div id="rap-lista"></div>`, { tipo: 'rapido' }, true);
+  $('#rap-data').addEventListener('change', e => { S.rap.data = e.target.value || hoje(); });
+  $('#rap-txt').addEventListener('input', e => { S.rap.txt = e.target.value; ls.set('rapTxt', S.rap.txt); });
+  renderRapLista();
+  setTimeout(() => $('#rap-txt')?.focus(), 40);
+}
+function micRapido(btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  if (S.rapRec) { S.rapRec.stop(); return; }
+  const rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = false; rec.maxAlternatives = 1; S.rapRec = rec;
+  btn.setAttribute('aria-pressed', 'true'); btn.lastChild.textContent = 'Ouvindo… toque para parar';
+  rec.onresult = ev => { const t = [...ev.results].map(x => x[0].transcript).join(' ').trim(); if (!t) return; const ta = $('#rap-txt'); if (!ta) return; ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + t; S.rap.txt = ta.value; ls.set('rapTxt', S.rap.txt); S.rap.linhas = lerRapido(S.rap.txt); renderRapLista(); };
+  rec.onerror = ev => { if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast('O microfone não funcionou aqui (' + ev.error + '). Use o teclado do celular para ditar.', true); };
+  rec.onend = () => { S.rapRec = null; const b = $('[data-acao="rap-mic"]'); if (b) { b.setAttribute('aria-pressed', 'false'); b.lastChild.textContent = 'Falar'; } };
+  try { rec.start(); } catch { S.rapRec = null; }
+}
+function renderRapLista() {
+  const box = $('#rap-lista'); if (!box || !S.rap) return;
+  const L = S.rap.linhas || [];
+  if (!L.length) { box.innerHTML = ''; return; }
+  const servs = servicosAtivos(), quems = integrantesAtivos().filter(x => !x.socio && x.id !== 'brenda');
+  const opt = (lista, v) => lista.map(([k, n]) => `<option value="${esc(k)}" ${k === (v ?? '') ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  let ok = 0, soma = 0;
+  const html = L.map((r, i) => {
+    const { e, av } = faltasRap(r); if (!e.length) { ok++; soma += r.valor; }
+    const lg = r.lugar || lugarPadrao(r.pg) || '';
+    const f = (rot, campo, falta, larga) => `<label class="f${larga ? ' larga' : ''}${falta ? ' falta' : ''}">${rot}${campo}</label>`;
+    const fi = (k) => `data-rap-i="${i}" data-rap-f="${k}"`;
+    return `<div class="rap-l${e.length ? ' erro' : ''}"><div class="orig">${esc(r.orig)}</div><div class="rap-campos">
+      ${f('Tipo', `<select class="inp" ${fi('tipo')}>${opt([['', 'escolha…'], ['serv', 'Serviço'], ['peca', 'Peça']], r.tipo)}</select>`, !r.tipo)}
+      ${r.tipo === 'serv' ? f('Serviço', `<select class="inp" ${fi('sid')}>${opt([['', 'outro: ' + (r.sid ? '' : r.nome || '')], ...servs.map(s => [s.id, s.nome])], r.sid)}</select>`, false, true) : ''}
+      ${r.tipo !== 'serv' || !r.sid ? f('O que foi', `<input class="inp" ${fi('nome')} value="${esc(r.nome)}">`, !r.nome, true) : ''}
+      ${f('Valor (R$)', `<input class="inp num" inputmode="decimal" ${fi('valor')} value="${r.valor != null ? esc(fmtIn(r.valor)) : ''}">`, !(r.valor > 0))}
+      ${r.tipo === 'peca' ? f('Custo (R$)', `<input class="inp num" inputmode="decimal" ${fi('custo')} value="${r.custo != null ? esc(fmtIn(r.custo)) : ''}">`) : ''}
+      ${f('Forma', `<select class="inp" ${fi('pg')}>${opt([['', 'escolha…'], ...PAGAMENTOS, ['parcelado', 'Parcelado']], r.pg)}</select>`, !r.pg)}
+      ${r.pg === 'parcelado' ? f('Vezes', `<select class="inp" ${fi('parc')}>${opt(PARCELAS.map(n => [String(n), n + 'x']), String(r.parc || 3))}</select>`) : ''}
+      ${f('Onde caiu', `<select class="inp" ${fi('lugar')}>${opt([['', '—'], ...LUGARES], lg)}</select>`)}
+      ${f('Quem fez', `<select class="inp" ${fi('quem')}>${opt([['', 'ninguém marcado'], ...quems.map(x => [x.id, x.nome])], r.quem)}</select>`)}
+    </div><div class="rap-msg">${e.map(x => `<span class="e">${esc(x)}</span>`).join(' · ')}${e.length && av.length ? ' · ' : ''}${av.map(x => `<span class="muted">${esc(x)}</span>`).join(' · ')}</div>
+    <div style="text-align:right"><button class="btn sm ghost" type="button" data-acao="rap-tirar" data-i="${i}">Tirar esta linha</button></div></div>`;
+  }).join('');
+  const nErro = L.length - ok;
+  box.innerHTML = html + `<div class="pn-acoes" style="margin-top:12px"><span class="muted" style="font-size:13px">${nErro ? `${nErro} linha(s) em vermelho ficam de fora até corrigir.` : 'Tudo certo para lançar.'}</span><span class="sp"></span><button class="btn primary" type="button" data-acao="rap-lancar" ${ok ? '' : 'disabled'}>Lançar ${ok} · ${moneyV(r2(soma))}</button></div>`;
+}
+function mudarRap(i, campo, v) {
+  const r = S.rap?.linhas?.[i]; if (!r) return;
+  if (campo === 'valor' || campo === 'custo') r[campo] = String(v).trim() ? parseNum(v) : null;
+  else if (campo === 'parc') r.parc = parcOk(v);
+  else if (campo === 'sid') { r.sid = v; const s = S.servicos.get(v); if (s) { r.nome = s.nome; if (!(r.valor > 0) && parseNum(s.preco) > 0) r.valor = parseNum(s.preco); } }
+  else if (campo === 'tipo') { r.tipo = v; if (v !== 'serv') r.sid = ''; }
+  else r[campo] = v || null;
+  if (campo === 'pg' && r.pg === 'parcelado' && !r.parc) r.parc = 3;
+  if (campo === 'nome') r.nome = v || '';
+  renderRapLista();
+}
+function lancarRapido(btn) {
+  if (!S.podeEscrever) { toast('Seu acesso é só de leitura.', true); return; }
+  const d = $('#rap-data')?.value || hoje();
+  if (d > hoje()) { toast('Não dá para lançar num dia que ainda não chegou.', true); return; }
+  if (!btn.dataset.confirm) { btn.dataset.confirm = '1'; btn.textContent = 'Confirmar: lançar em ' + fmtData(d); setTimeout(() => { if (btn.isConnected) { delete btn.dataset.confirm; renderRapLista(); } }, 4000); return; }
+  const L = S.rap.linhas, fica = [], base = d === hoje() ? Date.now() : new Date(d + 'T12:00:00').getTime();
+  let n = 0, total = 0;
+  L.forEach((r, i) => {
+    if (faltasRap(r).e.length) { fica.push(r); return; }
+    const s = r.sid ? S.servicos.get(r.sid) : null, v = r2(r.valor);
+    const item = r.tipo === 'serv'
+      ? { id: rid(8), t: base + i, k: 'serv', sid: s ? r.sid : null, nome: s ? s.nome : r.nome, cod: s?.cod || '', qtd: 1, vu: v, total: v, caixa: v, pg: r.pg, u: S.uid || null }
+      : { id: rid(8), t: base + i, k: 'mov', tipo: 'saida', motivo: 'venda', pk: 'r:' + norm(r.nome).replace(/[^a-z0-9]+/g, '-'), cod: '', lido: '', nome: r.nome, mod: '', qtd: 1, vu: v, cu: r.custo > 0 ? r2(r.custo) : null, total: v, caixa: v, pg: r.pg, u: S.uid || null };
+    if (r.pg === 'parcelado') item.parc = parcOk(r.parc);
+    aplicarTaxaCartao(item, v);
+    if (r.quem) item.quem = r.quem;
+    marcarConta(item, r.lugar);
+    item.obs = 'rápido: ' + r.orig; item.origem = 'rapido';
+    addItem(item, d); n++; total += v;
+  });
+  S.rap.linhas = fica;
+  S.rap.txt = fica.map(r => r.orig).join('\n'); ls.set('rapTxt', S.rap.txt);
+  const ta = $('#rap-txt'); if (ta) ta.value = S.rap.txt;
+  toast(`${n} lançamento(s) em ${fmtData(d)}: ${moneyV(r2(total))}.${fica.length ? ' ' + fica.length + ' linha(s) ficaram para corrigir.' : ''}`);
+  render(); renderRapLista();
+}
+
 /* ================= registrar ================= */
 function registrar(p, qtd, opts = {}) {
   if (!S.podeEscrever) { toast('Seu acesso é só de leitura.', true); return; }
@@ -2123,6 +2320,7 @@ function registrar(p, qtd, opts = {}) {
   if (item.pg === 'parcelado') item.parc = parcOk(parc);
   if (caixa > 0) aplicarTaxaCartao(item, caixa);
   if (tipo === 'saida' && motivo === 'venda' && S.quem) item.quem = S.quem; // peça: quem atendeu é opcional
+  if (item.pg) marcarConta(item, S.lugar);
   const L = addItem(item);
   salvarProduto(p.k, { estoque: r3((p.estoque || 0) + (tipo === 'entrada' ? qtd : -qtd)) });
   S.ultimo = { L: L.id, id: item.id }; S.pendente = null; S.semPreco = null; S.pedeQuem = null;
@@ -2141,6 +2339,7 @@ function registrarServico(sid, qtd, vuForcado, quemForcado) {
   if (item.pg === 'parcelado') item.parc = S.parc; // serviço tem um preço só: no parcelado muda só a forma e a taxa
   aplicarTaxaCartao(item, total);
   if (quem) item.quem = quem;
+  marcarConta(item, S.lugar);
   const L = addItem(item);
   S.ultimo = { L: L.id, id: item.id }; S.pendente = null; S.semPreco = null; S.pedeQuem = null;
   bip('saida'); setQtd(1); render(); flashUltimo();
@@ -2856,6 +3055,9 @@ VIEWS.registrar = () => {
     + `<button type="button" class="chip" data-acao="pg-parcelado" aria-pressed="${parc}" aria-expanded="${S.escolheParc}">${parc ? `Parcelado ${S.parc}x` : 'Parcelado'}</button>`
     + (S.escolheParc ? `<span class="parc-op" role="group" aria-label="Em quantas vezes"><span class="dica-quem">em quantas vezes?</span>${PARCELAS.map(n => `<button type="button" class="chip" data-parc="${n}" aria-pressed="${parc && S.parc === n}">${n}x</button>`).join('')}</span>`
       : parc ? `<span class="dica-quem">produtos com o preço a prazo · taxa ${esc(fmtIn(taxaCartaoPct('parcelado')))}%</span>` : '');
+  const lgAuto = lugarPadrao(S.pg), lgAgora = S.lugar || lgAuto;
+  $('#linha-lugar').hidden = !mexeCaixa;
+  $('#lugares').innerHTML = LUGARES.map(([v, n]) => `<button type="button" class="chip" data-lugar="${v}" aria-pressed="${lgAgora === v}">${n}</button>`).join('') + `<span class="dica-quem">${S.lugar ? 'escolhido à mão' : 'pela forma de pagamento'}</span>`;
   $('#scan').disabled = !S.podeEscrever;
   renderUltimo(); renderFita(its, t);
 };
@@ -3277,8 +3479,11 @@ VIEWS.caixa = () => {
   $('#c-chart').innerHTML = grafico(l, de, ate, it => it.caixa > 0 ? it.caixa : 0, it => it.caixa < 0 ? -it.caixa : 0, 'Entrou', 'Saiu', true);
   const pgs = FORMAS_CAIXA.map(([v, n]) => ({ n, ...(t.porPg[v] || { ent: 0, sai: 0 }) }));
   $('#c-pg').innerHTML = `<h2>Por forma de pagamento</h2><div class="tabela-wrap" style="border:0"><table class="t"><thead><tr><th>Forma</th><th class="num">Entrou</th><th class="num">Saiu</th><th class="num">Saldo</th></tr></thead><tbody>${pgs.map(o => `<tr><td>${esc(o.n)}</td><td class="num">${money(o.ent)}</td><td class="num">${money(o.sai)}</td><td class="num"><b>${sinal(o.ent - o.sai)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const pl = {}; for (const it of l) { const cxv = Number(it.caixa) || 0; if (!cxv || it._est) continue; const k = lugarDe(it) || 'sem'; const o = pl[k] = pl[k] || { ent: 0, sai: 0 }; if (cxv > 0) o.ent += cxv; else o.sai += -cxv; }
+  const lgs = [...LUGARES, ['sem', 'Sem lugar (antes de 21/12)']].filter(([v]) => v !== 'sem' || pl.sem).map(([v, n]) => ({ n, ...(pl[v] || { ent: 0, sai: 0 }) }));
+  $('#c-pg').insertAdjacentHTML('beforeend', `<h2 style="margin-top:16px">Por lugar: onde caiu</h2><p class="muted" style="font-size:13px;margin:0 0 6px">Bata com o extrato de cada conta e com o caixa físico no sábado.</p><div class="tabela-wrap" style="border:0"><table class="t" id="c-lugar"><thead><tr><th>Lugar</th><th class="num">Entrou</th><th class="num">Saiu</th><th class="num">Saldo</th></tr></thead><tbody>${lgs.map(o => `<tr><td>${esc(o.n)}</td><td class="num">${money(o.ent)}</td><td class="num">${money(o.sai)}</td><td class="num"><b>${sinal(o.ent - o.sai)}</b></td></tr>`).join('')}</tbody></table></div>`);
   const cx = l.filter(it => it.caixa);
-  $('#c-tab tbody').innerHTML = cx.length ? cx.slice(0, 400).map(it => `<tr class="${it._est ? 'est' : ''}"><td class="mono" style="white-space:nowrap">${fmtDM(it._d)} ${fmtHora(it.t)}</td><td class="nome"><b>${esc(it.k === 'caixa' ? it.desc : it.nome)}</b><span class="sub">${esc(descMov(it))}${it.k !== 'caixa' ? ' · ' + qn(it.qtd) + (it.k === 'serv' ? '×' : ' un.') : ''}</span></td><td>${esc(pgNome(it) || '—')}</td><td class="num"><b>${sinal(it.caixa)}</b>${it.taxa > 0 ? `<span class="sub">taxa ${money(it.taxa)}</span>` : ''}</td></tr>`).join('') : `<tr><td colspan="4" class="vazio-t">Nada entrou ou saiu do caixa nesse período.</td></tr>`;
+  $('#c-tab tbody').innerHTML = cx.length ? cx.slice(0, 400).map(it => `<tr class="${it._est ? 'est' : ''}"><td class="mono" style="white-space:nowrap">${fmtDM(it._d)} ${fmtHora(it.t)}</td><td class="nome"><b>${esc(it.k === 'caixa' ? it.desc : it.nome)}</b><span class="sub">${esc(descMov(it))}${it.k !== 'caixa' ? ' · ' + qn(it.qtd) + (it.k === 'serv' ? '×' : ' un.') : ''}</span></td><td>${esc(pgNome(it) || '—')}${lugarDe(it) ? `<span class="sub">${esc(LUGAR_NOME[lugarDe(it)])}</span>` : ''}</td><td class="num"><b>${sinal(it.caixa)}</b>${it.taxa > 0 ? `<span class="sub">taxa ${money(it.taxa)}</span>` : ''}</td></tr>`).join('') : `<tr><td colspan="4" class="vazio-t">Nada entrou ou saiu do caixa nesse período.</td></tr>`;
 };
 function niceMax(v) { const e = Math.pow(10, Math.floor(Math.log10(v))); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; }
 function grafico(itens, de, ate, fA, fB, nA, nB, espelhado) {
@@ -5424,7 +5629,8 @@ function ligarUI() {
   document.addEventListener('click', e => {
     const m = e.target.closest('.modo button'); if (m) { setModo(m.dataset.m); return; }
     const mo = e.target.closest('[data-motivo]'); if (mo) { S.motivo[S.modo] = mo.dataset.motivo; ls.set('motivo', S.motivo); VIEWS.registrar(); $('#scan').focus(); return; }
-    const pg = e.target.closest('[data-pg]'); if (pg) { S.pg = pg.dataset.pg; S.escolheParc = false; ls.set('pg', S.pg); VIEWS.registrar(); $('#scan').focus(); return; }
+    const lg = e.target.closest('[data-lugar]'); if (lg) { S.lugar = lg.dataset.lugar === lugarPadrao(S.pg) ? null : lg.dataset.lugar; VIEWS.registrar(); $('#scan').focus(); return; }
+    const pg = e.target.closest('[data-pg]'); if (pg) { S.pg = pg.dataset.pg; S.escolheParc = false; S.lugar = null; ls.set('pg', S.pg); VIEWS.registrar(); $('#scan').focus(); return; }
     const pc = e.target.closest('[data-parc]'); if (pc) { S.pg = 'parcelado'; S.parc = parcOk(pc.dataset.parc); S.escolheParc = false; ls.set('pg', S.pg); ls.set('parc', S.parc); VIEWS.registrar(); $('#scan').focus(); return; }
     const qb = e.target.closest('[data-quem]'); if (qb) { S.quem = S.quem === qb.dataset.quem ? null : qb.dataset.quem; VIEWS.registrar(); $('#scan').focus(); return; }
     const gr = e.target.closest('[data-grupo]'); if (gr) { S.pGrupo = gr.dataset.grupo; VIEWS.produtos(); return; }
@@ -5433,6 +5639,11 @@ function ligarUI() {
     const acao = a.dataset.acao;
     const acoes = {
       'sug': () => { const sel = sugSel.lista[Number(a.dataset.i)]; const pref = $('#scan').value.match(/^(\d+(?:[.,]\d+)?)\s*[*xX]/); const q = pref ? parseNum(pref[1]) : lerQtd(); $('#scan').value = ''; fecharSug(); if (sel?.tipo === 'serv') registrarServico(sel.id, q); else if (sel) registrar(S.produtos.get(sel.k), q); $('#scan').focus(); },
+      'rap-abrir': () => abrirRapido(),
+      'rap-ler': () => { S.rap.txt = $('#rap-txt').value; ls.set('rapTxt', S.rap.txt); S.rap.linhas = lerRapido(S.rap.txt); renderRapLista(); },
+      'rap-mic': () => micRapido(a),
+      'rap-tirar': () => { S.rap.linhas.splice(Number(a.dataset.i), 1); renderRapLista(); },
+      'rap-lancar': () => lancarRapido(a),
       'reg-serv': () => { registrarServico(a.dataset.id, lerQtd()); $('#scan').focus(); },
       // Parcelado: pergunta em quantas vezes (2x a 6x); a escolha fica até mudar
       'pg-parcelado': () => { S.escolheParc = !S.escolheParc; VIEWS.registrar(); if (S.escolheParc) ($(`#pagamentos [data-parc="${S.parc}"]`) || $('#pagamentos [data-parc]'))?.focus(); else $('#scan').focus(); },
@@ -5714,6 +5925,7 @@ function ligarUI() {
   });
   document.addEventListener('change', e => {
     const tg = e.target;
+    if (tg.dataset?.rapI != null) { mudarRap(Number(tg.dataset.rapI), tg.dataset.rapF, tg.value); return; }
     if (tg.dataset?.rtom != null) { const o = S.rtOutros[Number(tg.dataset.rtom)]; if (o) o.meses = Number(tg.value) || 0; return; }
     if (['pg-quem', 'pg-semana', 'pg-data'].includes(tg.id)) { pgInfo(); return; }
     if (tg.dataset?.rtc === 'ativo' && S.rtDraft) { const sv = S.rtDraft.servicos[Number(tg.dataset.i)]; if (sv) sv.ativo = tg.checked; return; }
@@ -5866,10 +6078,11 @@ async function iniciar() {
   S.db = db; S.user = user; S.mcp = mcp; S.downloads = dl; S.perms = perms;
   if (!db) { modoTemporario('O banco de dados não está disponível nesta visualização (entre na sua conta do claude.ai). Nada do que for feito aqui será guardado.'); return; }
   if (user) { try { S.uid = await user.id(); } catch { } try { const c = await user.can('data.write'); if (c === false) S.podeEscrever = false; } catch { } try { if (typeof user.isOwner === 'function') S.dono = await user.isOwner(); } catch { } }
+  if (user && typeof user.me === 'function') { try { const me = await user.me(); S.meuNome = me?.name || ''; } catch { } }
   assinar(); render();
   verificarPlanilhaAuto();
 }
-if (window.__pbrTeste && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__pbrTeste({ S, interpretar, lerTextoPlanilha, lerXlsx, carregarScript, XLSX_URL, lerCodigoDoc, gerarParcelas, totais, itensPeriodo, taxas, cpfOk, cnpjOk, fmtDocBR, textoNf, notaDoForm, quemDe, render, abrirNota, acharNotaPorCodigo, soCaixa, caixaParado, descontoDoFornecedor, INI });
+if (window.__pbrTeste && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__pbrTeste({ S, interpretar, lerTextoPlanilha, lerXlsx, carregarScript, XLSX_URL, lerCodigoDoc, gerarParcelas, totais, itensPeriodo, taxas, cpfOk, cnpjOk, fmtDocBR, textoNf, notaDoForm, quemDe, render, abrirNota, acharNotaPorCodigo, soCaixa, caixaParado, descontoDoFornecedor, lerRapido, lugarDe, INI });
 iniciar();
 })();
 </script>
