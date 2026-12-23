@@ -88,6 +88,11 @@ const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
   await A.click('#rap-feitos li:last-child [data-acao="desfazer"]'); await A.waitForTimeout(500);
   out.c.feitos2 = await A.evaluate(() => ({ tit: document.querySelector('#rap-feitos .rap-tit')?.textContent, est: document.querySelectorAll('#rap-feitos li.est').length }));
   ok(out.c.feitos2.est === 1 && /\(4 ·/.test(out.c.feitos2.tit || ''), 'desfazer risca a linha e tira do total', out);
+  // mensagem repetida: a mesma linha do grupo não entra duas vezes
+  await A.fill('#rap-txt', 'pastilha 350 c220 cred lucas'); await A.click('[data-acao="rap-ler"]'); await A.waitForTimeout(200);
+  out.c.dup = await A.evaluate(() => ({ erro: document.querySelectorAll('.rap-l.erro').length, msg: document.querySelector('.rap-msg')?.textContent, forcar: !!document.querySelector('[data-acao="rap-forcar"]'), ult: document.querySelector('#rap-feitos li.ult .msg')?.textContent }));
+  ok(out.c.dup.erro === 1 && /já lançada às/.test(out.c.dup.msg || '') && out.c.dup.forcar, 'mensagem já lançada fica em vermelho', out);
+  ok(/Alinha dinh 70/.test(out.c.dup.ult || ''), 'último lançado em destaque com a mensagem do grupo', out);
   // linhas que ficaram sem lançar guardam o dia delas
   await A.fill('#rap-txt', 'bateria 400 pix'); await A.click('[data-acao="rap-ler"]'); await A.waitForTimeout(200);
   await A.reload(); await A.waitForTimeout(2500); await A.evaluate(() => { location.hash = '#registrar'; }); await A.waitForTimeout(800);
