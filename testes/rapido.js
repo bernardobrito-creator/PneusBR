@@ -81,6 +81,21 @@ const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
   out.c.sobra = await A.evaluate(() => document.querySelector('#rap-txt').value);
   ok(out.c.sobra === '', 'caixa de texto vazia depois de lançar', out);
 
+  // 2b) histórico do dia: o que já foi lançado aparece na hora, com desfazer
+  out.c.feitos = await A.evaluate(() => ({ tit: document.querySelector('#rap-feitos .rap-tit')?.textContent, n: document.querySelectorAll('#rap-feitos li').length }));
+  ok(out.c.feitos.n === 5 && /Já lançado em/.test(out.c.feitos.tit || '') && /1\.050,00/.test(out.c.feitos.tit || ''), 'histórico do dia com os 5 lançamentos', out);
+  await A.click('#rap-feitos li:last-child [data-acao="desfazer"]'); await A.waitForTimeout(100);
+  await A.click('#rap-feitos li:last-child [data-acao="desfazer"]'); await A.waitForTimeout(500);
+  out.c.feitos2 = await A.evaluate(() => ({ tit: document.querySelector('#rap-feitos .rap-tit')?.textContent, est: document.querySelectorAll('#rap-feitos li.est').length }));
+  ok(out.c.feitos2.est === 1 && /\(4 ·/.test(out.c.feitos2.tit || ''), 'desfazer risca a linha e tira do total', out);
+  // linhas que ficaram sem lançar guardam o dia delas
+  await A.fill('#rap-txt', 'bateria 400 pix'); await A.click('[data-acao="rap-ler"]'); await A.waitForTimeout(200);
+  await A.reload(); await A.waitForTimeout(2500); await A.evaluate(() => { location.hash = '#registrar'; }); await A.waitForTimeout(800);
+  await A.click('[data-acao="rap-abrir"]'); await A.waitForTimeout(300);
+  out.c.antigo = await A.evaluate(() => ({ aviso: !!document.querySelector('#rap-antigo'), dia: document.querySelector('#rap-data')?.value, txt: document.querySelector('#rap-txt')?.value }));
+  ok(out.c.antigo.aviso && out.c.antigo.txt === 'bateria 400 pix', 'linha sem lançar continua, com aviso do dia', out);
+  await A.fill('#rap-txt', ''); await A.dispatchEvent('#rap-txt', 'input');
+
   // 3) Registrar: chips de onde caiu
   await A.click('.pn-h [data-acao="fechar-drawer"]'); await A.waitForTimeout(200);
   await A.keyboard.press('F4'); await A.waitForTimeout(150);

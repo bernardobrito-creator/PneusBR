@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-pLhcB2Q2h0BxVM9AG3kpZ0Hc6cw3os+uuNDFzcrhWC4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-eY6+MDoRkVHlFBTFREVa5CGhy0x2X003iq1B645PRzk='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <style id="sem-moldura">html{display:none!important}</style>
 <script>if (window.top === window.self) document.getElementById('sem-moldura').remove();</script>
@@ -756,6 +756,15 @@ body.tem-aviso .topo .status{margin-right:52px}
 .rap-campos .f.falta .inp{border-color:var(--red)}
 .rap-msg{font-size:13px;margin-top:6px}
 .rap-msg .e{color:var(--red)}
+.rap-tit{font-size:15px;margin:18px 0 4px}
+.rap-antigo{display:flex;gap:8px;align-items:flex-start;font-size:13px;border:1px solid var(--red);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+.rap-feitos{list-style:none;margin:0;padding:0}
+.rap-feitos li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}
+.rap-feitos li .h{font-size:12px;opacity:.7;flex:0 0 auto}
+.rap-feitos li .n{flex:1;min-width:0;display:flex;flex-direction:column}
+.rap-feitos li .n .sub{font-size:12px;opacity:.75}
+.rap-feitos li .v{flex:0 0 auto;font-weight:600}
+.rap-feitos li.est{opacity:.5;text-decoration:line-through}
 .rap-mic[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
 </style>
 <script>try{var t=JSON.parse(localStorage.getItem('pbr.tema'));if(t==='claro'||t==='escuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
@@ -2215,16 +2224,19 @@ function faltasRap(r) {
 }
 function abrirRapido() {
   if (!S.podeEscrever) { toast('Seu acesso é só de leitura.', true); return; }
-  S.rap = S.rap || { txt: ls.get('rapTxt', ''), linhas: [], data: hoje() };
+  if (!S.rap) { const txt = ls.get('rapTxt', ''), dTxt = ls.get('rapTxtDia', null); S.rap = { txt, linhas: [], data: txt.trim() && dTxt && dTxt < hoje() ? dTxt : hoje() }; }
+  const dTxt = ls.get('rapTxtDia', null), antigo = (S.rap.txt || '').trim() && dTxt && dTxt < hoje() ? dTxt : null;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   abrirDrawer(`<div class="pn-h"><div><h2>Lançar rápido</h2><div class="sub">Cole as mensagens do grupo ou fale. Uma por linha: o que foi, valor, forma e quem fez. Peça com custo: <span class="mono">c220</span>. Exemplos: <span class="mono">alinh 80 pix fabio</span> · <span class="mono">pastilha 350 c220 cred lucas</span> · <span class="mono">alinh 70 din na brenda</span></div></div><button class="btn sm ghost" type="button" data-acao="fechar-drawer" aria-label="Fechar">${ico('x')}</button></div>
     <div class="toolbar" style="align-items:flex-end"><label class="f">Dia do caixa<input class="inp" type="date" id="rap-data" value="${esc(S.rap.data || hoje())}" max="${hoje()}"></label>${SR ? `<button class="btn rap-mic" type="button" data-acao="rap-mic" aria-pressed="false">${ico('chat')}Falar</button>` : ''}</div>
+    ${antigo ? `<p class="rap-antigo" id="rap-antigo">${ico('bell')}Ficaram linhas sem lançar de <b>${esc(fmtData(antigo))}</b>. O dia do caixa já está nele: confira e lance, ou tire as que não valem.</p>` : ''}
     <textarea class="inp rap-txt" id="rap-txt" placeholder="Alinha 80 cred fabio&#10;Alinhamento e balanceamento 150 Pix Brenda&#10;pastilha 350 c220 cred lucas">${esc(S.rap.txt || '')}</textarea>
     <div class="toolbar"><button class="btn primary" type="button" data-acao="rap-ler">Conferir</button></div>
-    <div id="rap-lista"></div>`, { tipo: 'rapido' }, true);
-  $('#rap-data').addEventListener('change', e => { S.rap.data = e.target.value || hoje(); });
-  $('#rap-txt').addEventListener('input', e => { S.rap.txt = e.target.value; ls.set('rapTxt', S.rap.txt); });
-  renderRapLista();
+    <div id="rap-lista"></div>
+    <div id="rap-feitos"></div>`, { tipo: 'rapido' }, true);
+  $('#rap-data').addEventListener('change', e => { S.rap.data = e.target.value || hoje(); if ((S.rap.txt || '').trim()) ls.set('rapTxtDia', S.rap.data); renderRapFeitos(); });
+  $('#rap-txt').addEventListener('input', e => { S.rap.txt = e.target.value; ls.set('rapTxt', S.rap.txt); ls.set('rapTxtDia', S.rap.data || hoje()); });
+  renderRapLista(); renderRapFeitos();
   setTimeout(() => $('#rap-txt')?.focus(), 40);
 }
 function micRapido(btn) {
@@ -2263,7 +2275,22 @@ function renderRapLista() {
     <div style="text-align:right"><button class="btn sm ghost" type="button" data-acao="rap-tirar" data-i="${i}">Tirar esta linha</button></div></div>`;
   }).join('');
   const nErro = L.length - ok;
-  box.innerHTML = html + `<div class="pn-acoes" style="margin-top:12px"><span class="muted" style="font-size:13px">${nErro ? `${nErro} linha(s) em vermelho ficam de fora até corrigir.` : 'Tudo certo para lançar.'}</span><span class="sp"></span><button class="btn primary" type="button" data-acao="rap-lancar" ${ok ? '' : 'disabled'}>Lançar ${ok} · ${moneyV(r2(soma))}</button></div>`;
+  box.innerHTML = `<h3 class="rap-tit">Falta lançar <span class="muted">(${L.length})</span></h3>` + html + `<div class="pn-acoes" style="margin-top:12px"><span class="muted" style="font-size:13px">${nErro ? `${nErro} linha(s) em vermelho ficam de fora até corrigir.` : 'Tudo certo para lançar.'}</span><span class="sp"></span><button class="btn primary" type="button" data-acao="rap-lancar" ${ok ? '' : 'disabled'}>Lançar ${ok} · ${moneyV(r2(soma))}</button></div>`;
+}
+// o que já foi lançado no dia escolhido (pedido do dono, 23/12/2026): atualiza na hora e, como é do dia, some na virada;
+// os lançamentos continuam guardados no caixa. Mostra também o que entrou por outro caminho (Registrar, Claude).
+function renderRapFeitos() {
+  const box = $('#rap-feitos'); if (!box || !S.rap) return;
+  const d = S.rap.data || hoje();
+  const its = itensPeriodo(d, d).filter(it => it.k === 'serv' || (it.k === 'mov' && it.tipo === 'saida' && it.motivo === 'venda') || (it.k === 'caixa' && it.tipo === 'receita')).sort((a, b) => a.t - b.t);
+  const vale = its.filter(it => !it._est), tot = r2(vale.reduce((s, it) => s + (Number(it.total ?? it.valor) || 0), 0));
+  const tit = `<h3 class="rap-tit">Já lançado ${d === hoje() ? 'hoje' : 'em ' + esc(fmtData(d))} <span class="muted">(${vale.length} · ${moneyV(tot)})</span></h3>`;
+  if (!its.length) { box.innerHTML = tit + `<p class="muted" style="font-size:13px">Nada lançado ${d === hoje() ? 'hoje' : 'neste dia'} ainda.</p>`; return; }
+  box.innerHTML = tit + `<ol class="rap-feitos">${its.map(it => {
+    const lg = lugarDe(it), q = quemDe(it);
+    const info = [pgNome(it), lg ? LUGAR_NOME[lg] : '', q ? nomeInteg(q) : '', it.k === 'mov' && it.cu > 0 ? 'custo ' + moneyV(r2(it.cu * it.qtd)) : ''].filter(Boolean).join(' · ');
+    return `<li class="${it._est ? 'est' : ''}"><span class="mono h">${esc(fmtHora(it.t))}</span><span class="n"><b>${esc(it.k === 'caixa' ? it.desc : it.nome)}</b><span class="sub">${esc(info)}${it._est ? ' · desfeito' : ''}</span></span><span class="num v">${moneyV(Number(it.total ?? it.valor) || 0)}</span>${it._est || !S.podeEscrever ? '' : `<button class="btn sm ghost" type="button" data-acao="desfazer" data-id="${esc(it.id)}" title="Desfazer este lançamento">${ico('undo')}</button>`}</li>`;
+  }).join('')}</ol>`;
 }
 function mudarRap(i, campo, v) {
   const r = S.rap?.linhas?.[i]; if (!r) return;
@@ -2297,7 +2324,7 @@ function lancarRapido(btn) {
     addItem(item, d); n++; total += v;
   });
   S.rap.linhas = fica;
-  S.rap.txt = fica.map(r => r.orig).join('\n'); ls.set('rapTxt', S.rap.txt);
+  S.rap.txt = fica.map(r => r.orig).join('\n'); ls.set('rapTxt', S.rap.txt); ls.set('rapTxtDia', d); $('#rap-antigo')?.remove();
   const ta = $('#rap-txt'); if (ta) ta.value = S.rap.txt;
   toast(`${n} lançamento(s) em ${fmtData(d)}: ${moneyV(r2(total))}.${fica.length ? ' ' + fica.length + ' linha(s) ficaram para corrigir.' : ''}`);
   render(); renderRapLista();
@@ -2960,6 +2987,7 @@ function render(cfgMudou) {
   renderBanner();
   const f = VIEWS[S.tab]; if (f) f(cfgMudou);
   if (drawerAberto && drawerAberto.tipo === 'produto') atualizarDrawerCalc();
+  if (drawerAberto && drawerAberto.tipo === 'rapido') renderRapFeitos();
 }
 function renderBanner() {
   let h = '';
@@ -5640,7 +5668,7 @@ function ligarUI() {
     const acoes = {
       'sug': () => { const sel = sugSel.lista[Number(a.dataset.i)]; const pref = $('#scan').value.match(/^(\d+(?:[.,]\d+)?)\s*[*xX]/); const q = pref ? parseNum(pref[1]) : lerQtd(); $('#scan').value = ''; fecharSug(); if (sel?.tipo === 'serv') registrarServico(sel.id, q); else if (sel) registrar(S.produtos.get(sel.k), q); $('#scan').focus(); },
       'rap-abrir': () => abrirRapido(),
-      'rap-ler': () => { S.rap.txt = $('#rap-txt').value; ls.set('rapTxt', S.rap.txt); S.rap.linhas = lerRapido(S.rap.txt); renderRapLista(); },
+      'rap-ler': () => { S.rap.txt = $('#rap-txt').value; ls.set('rapTxt', S.rap.txt); ls.set('rapTxtDia', S.rap.data || hoje()); S.rap.linhas = lerRapido(S.rap.txt); renderRapLista(); },
       'rap-mic': () => micRapido(a),
       'rap-tirar': () => { S.rap.linhas.splice(Number(a.dataset.i), 1); renderRapLista(); },
       'rap-lancar': () => lancarRapido(a),
