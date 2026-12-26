@@ -19,3 +19,4 @@
 2026-12-26 13:14 [PneusBR] session-start scan: files=1 parsed=1 principles=0
 2026-12-26 13:25 loaded find-skills — 0 open observations
 2026-12-26 17:02 [PneusBR] no observations — test hunt in alpha-promos: shop pages blocked (login/captcha), bypass attempts denied by auto mode and correctly abandoned; fix landed in alpha-promos agent files, no skill rule involved
+2026-12-26 22:35 [PneusBR] no observations — user correction (wanted a game with offices, not a site-like panel): one-off requirement in the alpha-promos project, resolved by rebuilding; no skill governs it
