@@ -17,3 +17,4 @@
 2026-11-12 00:05 [PneusBR] no observations — container restart killed a background render; re-ran it writing to a temp file first: environment event, handled, no skill rule involved
 2026-12-26 13:14 loaded task-observer — 0 open observations
 2026-12-26 13:14 [PneusBR] session-start scan: files=1 parsed=1 principles=0
+2026-12-26 13:25 loaded find-skills — 0 open observations
