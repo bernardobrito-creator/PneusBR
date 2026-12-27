@@ -83,14 +83,27 @@ const migr = Object.fromEntries([
     await A.click(`[data-acao="os-pronto"][data-id="${jid}"]`); await A.waitForTimeout(400); ok((await col('retornos')).length === 3, 'pronto de novo');
 
     // 6) cliente volta: nome ou placa completa o resto
-    await A.fill('#os-nome', 'João Silva'); ok(await val('os-tel') === '33 99999-8888' && await val('os-placa') === 'ABC1D23' && await val('os-veic') === 'Gol 1.6' && await val('os-km') === '', 'nome completa, km fica vazio');
+    await A.fill('#os-nome', 'João Silva'); ok(await val('os-tel') === '(33) 99999-8888' && await val('os-placa') === 'ABC1D23' && await val('os-veic') === 'Gol 1.6' && await val('os-km') === '', 'nome completa, km fica vazio');
     await A.fill('#os-nome', 'João Silvano'); ok(await val('os-tel') === '' && await val('os-placa') === '', 'nome diferente limpa o que foi preenchido');
     await A.click('[data-acao="os-limpar"]'); await A.fill('#os-placa', 'abc1d23'); ok(await val('os-nome') === 'João Silva' && await val('os-doc') === '529.982.247-25', 'placa completa');
-    await A.click('[data-acao="os-limpar"]'); await A.fill('#os-nome', 'João Silva'); await A.fill('#os-placa', 'XYZ9A88'); ok(await val('os-tel') === '33 99999-8888' && await val('os-veic') === '', 'carro novo mantém o telefone');
+    await A.click('[data-acao="os-limpar"]'); await A.fill('#os-nome', 'João Silva'); await A.fill('#os-placa', 'XYZ9A88'); ok(await val('os-tel') === '(33) 99999-8888' && await val('os-veic') === '', 'carro novo mantém o telefone');
     await A.fill('#os-veic', 'Hilux'); await A.fill('#os-relato', 'luz do motor acesa'); await A.click('[data-acao="os-resp"][data-v="claudio"]'); await salvar();
     O = await col('ordens'); ok(O.some(o => o.num === 3 && o.servicos[0].nome === 'Diagnóstico'), 'só relato vira diagnóstico');
     await A.fill('#os-nome', 'João Silva'); await A.waitForTimeout(100); ok(await A.locator('[data-acao="os-cand"]').count() === 2, 'dois carros: pergunta qual'); await foto('os6-dois-carros');
     await A.locator('[data-acao="os-cand"]', { hasText: 'Hilux' }).click(); ok(await val('os-placa') === 'XYZ9A88' && await val('os-veic') === 'Hilux', 'escolheu o carro');
+
+    // 6b) pontuação sozinha, tecla por tecla
+    await A.click('[data-acao="os-limpar"]');
+    const tecla = async (id, t) => { await A.fill('#' + id, ''); await A.locator('#' + id).pressSequentially(t); return val(id); };
+    const T = out.c.masc = [await tecla('os-doc', '52998224725'), await tecla('os-doc', '11222333000181'), await tecla('os-tel', '33999998888'), await tecla('os-tel', '3335221234'), await tecla('os-placa', 'hgf4321'), await tecla('os-placa', 'qwe1a23'), await tecla('os-ano', '20157'), await tecla('os-km', '120500')];
+    ok(JSON.stringify(T) === JSON.stringify(['529.982.247-25', '11.222.333/0001-81', '(33) 99999-8888', '(33) 3522-1234', 'HGF-4321', 'qwe1a23', '2015', '120.500']), 'pontuação automática');
+    await tecla('os-tel', '999998888'); await A.press('#os-tel', 'Tab'); ok(await val('os-tel') === '(33) 99999-8888', 'sem DDD ganha o 33');
+    await tecla('os-doc', '52998224725'); await A.evaluate(() => document.querySelector('#os-doc').setSelectionRange(5, 5)); await A.press('#os-doc', 'Backspace'); await A.keyboard.type('9'); ok(await val('os-doc') === '529.982.247-25', 'corrige no meio sem pular o cursor');
+    for (let i = 0; i < 14; i++) await A.press('#os-doc', 'End').then(() => A.press('#os-doc', 'Backspace')); ok(await val('os-doc') === '', 'apaga até o fim');
+    await A.click('[data-acao="os-limpar"]'); await A.click('#os-colar-bt'); await A.fill('#os-msg', 'Nome: Ana\nTelefone: +55 33 98888-1111\nCPF: 52998224725\nPlaca: hgf4321\nModelo e ano: Palio 2012/2013\nKm: 98500');
+    out.c.colou = [await val('os-tel'), await val('os-doc'), await val('os-placa'), await val('os-veic'), await val('os-ano'), await val('os-km')];
+    ok(JSON.stringify(out.c.colou) === JSON.stringify(['(33) 98888-1111', '529.982.247-25', 'HGF-4321', 'Palio', '2013', '98.500']), 'mensagem colada sai formatada');
+    await A.click('[data-acao="os-limpar"]'); await A.locator('#os-placa').pressSequentially('hgf4321'); ok(await val('os-nome') === 'Maria Souza', 'placa antiga com traço acha o cliente'); await foto('os9-mascaras'); await A.click('[data-acao="os-limpar"]');
 
     // 7) editar e cancelar
     await A.click('.os-card .lk'); await A.waitForTimeout(200); ok(/Ordem nº/.test(await A.textContent('#os-titulo')), 'abre para editar');

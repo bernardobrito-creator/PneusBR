@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-V0WRkjfvpVzbL48OPob7xRDR+k1Bv8oBQw5xxLwCEy4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-gNs4DauRCexvQ6pWtsaCUNEX70E7qVp6xEKtBcqf2FI='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <style id="sem-moldura">html{display:none!important}</style>
 <script>if (window.top === window.self) document.getElementById('sem-moldura').remove();</script>
@@ -1150,13 +1150,13 @@ body.tem-aviso .topo .status{margin-right:52px}
       <div class="card os-form" id="os-form">
         <div class="os-topo"><h3 id="os-titulo">Nova ordem</h3><button class="btn sm" type="button" data-acao="os-colar" aria-expanded="false" id="os-colar-bt"><svg class="i"><use href="#ic-chat"/></svg>Colar do WhatsApp</button></div>
         <div id="os-colar" hidden><label class="f">Mensagem do cliente, do Lucas ou do Cláudio<textarea class="inp" id="os-msg" rows="6" placeholder="Nome: ...&#10;Telefone: ...&#10;Placa: ...&#10;Modelo e ano: ...&#10;Km: ...&#10;Serviço ou problema: ..."></textarea></label><div class="os-info" id="os-msg-st"></div></div>
-        <div class="form-g"><label class="f">Nome do cliente<input class="inp" id="os-nome" list="os-nomes" autocomplete="off" maxlength="80"></label><label class="f">Placa<input class="inp mono" id="os-placa" autocomplete="off" maxlength="8" placeholder="ABC1D23"></label></div>
+        <div class="form-g"><label class="f">Nome do cliente<input class="inp" id="os-nome" list="os-nomes" autocomplete="off" maxlength="80"></label><label class="f">Placa<input class="inp mono" id="os-placa" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="ABC1D23 ou ABC-1234"></label></div>
         <datalist id="os-nomes"></datalist>
         <div class="os-info" id="os-info" hidden></div>
         <div class="form-g"><label class="f">Telefone (WhatsApp)<input class="inp" id="os-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="(33) 99999-9999"></label><label class="f">Modelo do carro<input class="inp" id="os-veic" autocomplete="off" maxlength="50" placeholder="Ex.: Gol 1.6"></label></div>
         <label class="chk"><input type="checkbox" id="os-semtel">O cliente não quis dar o telefone</label>
-        <div class="form-g3"><label class="f">Ano<input class="inp" id="os-ano" inputmode="numeric" autocomplete="off" maxlength="9"></label><label class="f">Km<input class="inp" id="os-km" inputmode="numeric" autocomplete="off" maxlength="10"></label><label class="f">Cor<input class="inp" id="os-cor" autocomplete="off" maxlength="20"></label></div>
-        <label class="f">CPF ou CNPJ (opcional, não sai na folha)<input class="inp mono" id="os-doc" autocomplete="off" maxlength="18"></label>
+        <div class="form-g3"><label class="f">Ano<input class="inp" id="os-ano" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="2015"></label><label class="f">Km<input class="inp" id="os-km" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="85.000"></label><label class="f">Cor<input class="inp" id="os-cor" autocomplete="off" maxlength="20"></label></div>
+        <label class="f">CPF ou CNPJ (opcional, não sai na folha)<input class="inp mono" id="os-doc" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="000.000.000-00"></label>
         <div><h3>O que vai ser feito</h3><div class="chips" id="os-rapidos" style="margin:8px 0"></div>
           <div class="os-add"><input class="inp" id="os-serv" list="os-servs" autocomplete="off" maxlength="80" placeholder="Outro serviço" aria-label="Outro serviço"><button class="btn" type="button" data-acao="os-add"><svg class="i"><use href="#ic-plus"/></svg>Adicionar</button></div>
           <datalist id="os-servs"></datalist><ul class="os-lista" id="os-lista" style="margin-top:8px"></ul></div>
@@ -4918,13 +4918,32 @@ const OS_CAMPOS = { nome: 'os-nome', placa: 'os-placa', tel: 'os-tel', veiculo: 
 const OS_FORA = ['brito', 'brenda']; // não trabalham na oficina
 const osNum = o => String(o.num || 0).padStart(4, '0');
 const osPlaca = p => String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// pontuação que aparece sozinha enquanto digita; no banco a placa e o CPF ficam sem pontuação
+const OS_FMT = {
+  doc: v => { const d = docLimpo(v), t = d.length > 11 || /[A-Z]/.test(d) ? [[2, '.'], [5, '.'], [8, '/'], [12, '-'], 14] : [[3, '.'], [6, '.'], [9, '-'], 11]; let r = ''; for (let i = 0; i < Math.min(d.length, t.at(-1)); i++) r += (t.find(x => x[0] === i)?.[1] || '') + d[i]; return r; },
+  tel: v => { let d = String(v || '').replace(/\D/g, ''); if (d.length > 11 && d.startsWith('55')) d = d.slice(2); d = d.replace(/^0+/, '').slice(0, 11); if (!d) return ''; if (d.length < 3) return '(' + d; const c = d.length > 10 ? 7 : 6; return `(${d.slice(0, 2)}) ${d.slice(2, c)}${d.length > c ? '-' + d.slice(c) : ''}`; },
+  placa: v => { const p = osPlaca(v).slice(0, 7); return /^[A-Z]{3}\d\d/.test(p) ? p.slice(0, 3) + '-' + p.slice(3) : p; },
+  ano: v => { const m = String(v || '').match(/^\s*(\d{4})\s*\/\s*(\d{4}|\d{2})\s*$/); return m ? (m[2].length === 4 ? m[2] : m[1].slice(0, 2) + m[2]) : String(v || '').replace(/\D/g, '').slice(0, 4); },
+  km: v => String(v || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 7).replace(/\B(?=(\d{3})+$)/g, '.')
+};
+const osFmt = (k, v) => OS_FMT[k] ? OS_FMT[k](v) : (v || '');
+// telefone digitado sem DDD ganha o da loja
+const osTel = v => { const d = String(v || '').replace(/\D/g, ''); return osFmt('tel', (d.length === 8 || (d.length === 9 && d[0] === '9') ? rtCfg().ddd : '') + d); };
+function osMascara(el, fim) {
+  const k = Object.keys(OS_FMT).find(x => OS_CAMPOS[x] === el.id); if (!k) return;
+  const v = el.value, n = fim && k === 'tel' ? osTel(v) : osFmt(k, v);
+  if (n === v || (!fim && k === 'placa' && n === v.toUpperCase())) return; // sem regravar à toa: o teclado do Android repete letras
+  const dig = x => x.replace(/[^0-9A-Za-z]/g, '').length, resta = dig(v.slice(el.selectionEnd ?? v.length)), foco = document.activeElement === el;
+  el.value = n;
+  if (foco && !fim) { let i = n.length; while (i > 0 && dig(n.slice(i)) < resta) i--; el.setSelectionRange(i, i); }
+}
 const osMecs = val => integrantes().filter(x => (x.ativo !== false && !OS_FORA.includes(x.id)) || x.id === val);
 const osServico = nome => { const sv = servicosAtivos().find(x => norm(x.nome) === norm(nome)); return { nome: sv ? sv.nome : nome, sid: sv ? sv.id : null }; };
 function osMudar(id, patch) { const o = S.ordens.get(id); if (!o) return; S.ordens.set(id, { ...o, ...patch, atualizadoEm: Date.now(), atualizadoPor: S.uid || null }); return fila('ordens/' + id, 'set', () => S.ordens.get(id)); }
 function osNova(o) {
   S.os = { id: o?.id || null, servicos: (o?.servicos || []).map(x => ({ ...x })), resp: o?.resp || null, ajuda: [...(o?.ajuda || [])] };
   S.osAuto = {}; S.osCands = [];
-  for (const [k, id] of Object.entries(OS_CAMPOS)) $('#' + id).value = o?.[k] ? (k === 'doc' ? fmtDocBR(o[k]) : o[k]) : '';
+  for (const [k, id] of Object.entries(OS_CAMPOS)) $('#' + id).value = osFmt(k, o?.[k]);
   $('#os-semtel').checked = !!(o && !o.tel); $('#os-msg').value = ''; $('#os-msg-st').textContent = ''; $('#os-serv').value = ''; $('#os-erro').textContent = '';
   $('#os-colar').hidden = true; $('#os-colar-bt').setAttribute('aria-expanded', 'false');
   $('#os-titulo').textContent = o?.id ? `Ordem nº ${osNum(o)}` : 'Nova ordem';
@@ -4959,7 +4978,7 @@ function osConhecidos() {
 }
 function osPreencher(c, tudo) {
   for (const k of ['nome', 'placa', 'tel', 'veiculo', 'ano', 'cor', 'doc']) {
-    const el = $('#' + OS_CAMPOS[k]), v = c[k] ? (k === 'doc' ? fmtDocBR(c[k]) : c[k]) : '';
+    const el = $('#' + OS_CAMPOS[k]), v = k === 'tel' ? osTel(c[k]) : osFmt(k, c[k]);
     if (tudo ? (v || S.osAuto[k]) : (v && !el.value.trim())) { el.value = v; if (k !== 'nome' && k !== 'placa') S.osAuto[k] = v; else if (!tudo) S.osAuto[k] = v; }
   }
   if (c.tel) $('#os-semtel').checked = false;
@@ -5020,7 +5039,7 @@ function osAplicarMsg(txt) {
   const r = osLerMsg(txt), lidos = [];
   const NOMES = { nome: 'nome', tel: 'telefone', doc: 'CPF', placa: 'placa', veiculo: 'modelo', ano: 'ano', km: 'km', cor: 'cor', relato: 'relato', prazo: 'entrega' };
   S.osAuto = {}; S.osCands = []; osInfo('');
-  for (const k of Object.keys(OS_CAMPOS)) if (r[k]) { $('#' + OS_CAMPOS[k]).value = k === 'doc' ? fmtDocBR(r[k]) : r[k]; lidos.push(NOMES[k]); }
+  for (const k of Object.keys(OS_CAMPOS)) if (r[k]) { $('#' + OS_CAMPOS[k]).value = k === 'tel' ? osTel(r[k]) : osFmt(k, r[k]); lidos.push(NOMES[k]); }
   if (r.tel) $('#os-semtel').checked = false;
   S.os.servicos = []; r.servicos.forEach(osAdd); renderOsPartes(); if (r.servicos.length) lidos.push('serviço');
   const falta = [['nome', r.nome], ['telefone', r.tel], ['placa', r.placa], ['modelo', r.veiculo], ['serviço', r.servicos.length || r.relato]].filter(x => !x[1]).map(x => x[0]);
@@ -5032,12 +5051,13 @@ async function osSalvar(imprimir) {
   if (!S.temporario && !S.carregado.ordens) return er('As ordens ainda estão carregando. Espere um instante e tente de novo.');
   if ($('#os-serv').value.trim()) { osAdd($('#os-serv').value); $('#os-serv').value = ''; }
   const v = {}; for (const [k, id] of Object.entries(OS_CAMPOS)) v[k] = $('#' + id).value.trim();
-  v.placa = osPlaca(v.placa); v.doc = docLimpo(v.doc);
+  v.placa = osPlaca(v.placa); v.doc = docLimpo(v.doc); v.tel = osTel(v.tel);
   if (!v.nome) return er('Informe o nome do cliente.', 'os-nome');
   if (v.placa && !/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(v.placa)) return er('Confira a placa: 3 letras e 4 caracteres (ex.: ABC1D23).', 'os-placa');
   if (!v.tel && !$('#os-semtel').checked) return er('Peça o telefone: sem ele a loja não consegue chamar o cliente de volta. Se ele não quis dar, marque a caixinha.', 'os-tel');
   if (v.tel && !rtWhats(v.tel)) return er('Confira o telefone: DDD e número (ex.: 33 99999-9999).', 'os-tel');
   if (!v.veiculo) return er('Informe o modelo do carro.', 'os-veic');
+  if (v.ano && !(v.ano.length === 4 && +v.ano >= 1920 && +v.ano <= new Date().getFullYear() + 1)) return er('Confira o ano do carro: 4 números (ex.: 2015).', 'os-ano');
   if (v.doc && !docOk(v.doc)) return er('O CPF ou CNPJ não confere. Corrija ou deixe vazio.', 'os-doc');
   if (!S.os.servicos.length) { if (!v.relato) return er('Marque o serviço ou escreva o que o cliente relatou.', 'os-serv'); S.os.servicos.push(osServico('Diagnóstico')); }
   if (!S.os.resp) return er('Escolha o mecânico responsável: é ele que diz em qual pasta a folha vai.');
@@ -5101,7 +5121,7 @@ function osPapelHtml(o) {
   const chegou = b ? '____/____/______  ____:____' : `${fmtData(o.data)} ${fmtHora(o.criadoEm)}`;
   return `<div class="cab"><div><b>PNEUS BR</b><div>Ordem de serviço</div></div><div class="n"><b>Nº ${b ? '______' : osNum(o)}</b><div>Chegada: ${chegou}</div></div></div>
     <div class="mec"><div><small>Mecânico responsável</small><b>${esc(nomeInteg(o.resp))}</b></div><div><small>Quem ajuda</small><b>${esc((o.ajuda || []).map(nomeInteg).join(', '))}</b></div></div>
-    <div class="dados">${campo('Cliente', o.nome, 'g4')}${campo('Telefone', o.tel)}${campo('Veículo', [o.veiculo, o.ano].filter(Boolean).join(' · '), 'g4')}${campo('Placa', o.placa)}${campo('Km', o.km)}${campo('Cor', o.cor)}${campo('Entrega combinada', o.prazo)}</div>
+    <div class="dados">${campo('Cliente', o.nome, 'g4')}${campo('Telefone', o.tel)}${campo('Veículo', [o.veiculo, o.ano].filter(Boolean).join(' · '), 'g4')}${campo('Placa', osFmt('placa', o.placa))}${campo('Km', o.km)}${campo('Cor', o.cor)}${campo('Entrega combinada', o.prazo)}</div>
     <div><h4>Serviço a fazer</h4><ul class="sv">${o.servicos.map(s => `<li>${q}${esc(s.nome)}</li>`).join('')}${`<li>${q}</li>`.repeat(b ? 6 : o.servicos.length > 6 ? 1 : 2)}</ul></div>
     ${b || o.relato ? `<div><h4>O que o cliente relatou</h4><div class="rel"${b ? ' style="min-height:4.5em"' : ''}>${esc(o.relato || '')}</div></div>` : ''}
     ${rev ? `<div><h4>Conferir</h4><div class="chk">${OS_CHECK.map(c => `<div><span>${c}</span><span>${q} ok &nbsp; ${q} trocar</span></div>`).join('')}</div></div>` : ''}
@@ -6267,6 +6287,7 @@ function ligarUI() {
     const tg = e.target, ds = tg.dataset || {};
     if (tg.id === 'vinc-q') renderVinc(tg.value);
     if (tg.id === 'rt-q') VIEWS.retornos();
+    if (tg.id?.startsWith('os-')) osMascara(tg);
     if (tg.id === 'os-nome' || tg.id === 'os-placa') osCompletar(tg.id === 'os-placa');
     if (tg.id === 'os-msg') osAplicarMsg(tg.value);
     if (tg.id === 'pg-valor' || tg.id === 'pg-data') pgInfo();
@@ -6310,6 +6331,7 @@ function ligarUI() {
   document.addEventListener('change', e => {
     const tg = e.target;
     if (tg.dataset?.rapI != null) { mudarRap(Number(tg.dataset.rapI), tg.dataset.rapF, tg.value); return; }
+    if (tg.id?.startsWith('os-')) osMascara(tg, true);
     if (tg.dataset?.osresp) { osMudar(tg.dataset.osresp, { resp: tg.value || null }); toast(tg.value ? 'Passou para ' + nomeInteg(tg.value) + '. Mude a folha de pasta.' : 'Sem mecânico.'); render(); return; }
     if (tg.dataset?.rtom != null) { const o = S.rtOutros[Number(tg.dataset.rtom)]; if (o) o.meses = Number(tg.value) || 0; return; }
     if (['pg-quem', 'pg-semana', 'pg-data'].includes(tg.id)) { pgInfo(); return; }
