@@ -746,11 +746,10 @@ body.tem-aviso .topo .status{margin-right:52px}
 #os-papel .cab b{font-size:2em;letter-spacing:-.02em;line-height:1}
 #os-papel .cab .n{text-align:right}
 #os-papel .cab .n b{font-size:2.3em}
-#os-papel .mec{display:grid;grid-template-columns:1.4fr 1fr;border:2.5px solid #000}
+#os-papel .mec{border:2.5px solid #000}
 #os-papel .mec>div{padding:.35em .7em}
-#os-papel .mec>div+div{border-left:1.5px solid #000}
 #os-papel .mec b{display:block;font-size:2em;line-height:1.15;min-height:1.15em;overflow-wrap:anywhere}
-#os-papel .mec div+div b{font-size:1.4em;line-height:1.6}
+#os-papel .pe .tudo{grid-column:1 / -1}
 #os-papel small{font-size:.8em;text-transform:uppercase;letter-spacing:.04em;color:#333}
 #os-papel .dados{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid #000;border-width:1px 0 0 1px}
 #os-papel .dados>div{border:1px solid #000;border-width:0 1px 1px 0;padding:.25em .55em;grid-column:span 2;min-width:0}
@@ -4651,7 +4650,7 @@ function osPapelHtml(o) {
   const campo = (r, v, c) => `<div${c ? ` class="${c}"` : ''}><small>${r}</small><b>${esc(v || '')}</b></div>`, q = '<i class="q"></i>';
   const chegou = b ? '____/____/______  ____:____' : `${fmtData(o.data)} ${fmtHora(o.criadoEm)}`;
   return `<div class="cab"><div><b>PNEUS BR</b><div>Ordem de serviço</div></div><div class="n"><b>Nº ${b ? '______' : osNum(o)}</b><div>Chegada: ${chegou}</div></div></div>
-    <div class="mec"><div><small>Mecânico responsável</small><b>${esc(nomeInteg(o.resp))}</b></div><div><small>Quem ajuda</small><b>${esc((o.ajuda || []).map(nomeInteg).join(', '))}</b></div></div>
+    <div class="mec"><div><small>Mecânico responsável</small><b>${esc(nomeInteg(o.resp))}</b></div></div>
     <div class="dados">${campo('Cliente', o.nome, 'g4')}${campo('Telefone', o.tel)}${campo('Veículo', [o.veiculo, o.ano].filter(Boolean).join(' · '), 'g4')}${campo('Placa', osFmt('placa', o.placa))}${campo('Km', o.km)}${campo('Cor', o.cor)}${campo('Entrega combinada', o.prazo)}</div>
     <div><h4>Serviço a fazer</h4><ul class="sv">${o.servicos.map(s => `<li>${q}${esc(s.nome)}</li>`).join('')}${`<li>${q}</li>`.repeat(b ? 6 : o.servicos.length > 6 ? 1 : 2)}</ul></div>
     ${b || o.relato ? `<div><h4>O que o cliente relatou</h4><div class="rel"${b ? ' style="min-height:4.5em"' : ''}>${esc(o.relato || '')}</div></div>` : ''}
@@ -4659,7 +4658,7 @@ function osPapelHtml(o) {
     <div class="cresce"><h4>Diagnóstico do mecânico</h4>${'<div class="l"></div>'.repeat(rev ? 4 : 5)}</div>
     <div><h4>Peças usadas</h4><table><thead><tr><th>Peça</th><th style="width:12%">Qtd</th><th style="width:34%">De quem</th></tr></thead><tbody>${`<tr><td></td><td></td><td>${q} loja &nbsp;&nbsp; ${q} cliente trouxe</td></tr>`.repeat(5)}</tbody></table></div>
     <div>Serviço a mais: o cliente autorizou? &nbsp; ${q} sim &nbsp; ${q} não &nbsp;&nbsp; Quem falou com ele: ____________________ &nbsp; Hora: ____:____</div>
-    <div class="pe"><div>Começou: ____:____ &nbsp;&nbsp; Terminou: ____:____</div><div>${oleo ? 'Próxima troca de óleo, km:' : 'Observação:'}</div><div>Quem fez:</div><div>Quem ajudou:</div></div>`;
+    <div class="pe"><div>Começou: ____:____ &nbsp;&nbsp; Terminou: ____:____</div><div>${oleo ? 'Próxima troca de óleo, km:' : 'Observação:'}</div><div class="tudo">Quem fez:</div></div>`;
 }
 function osImprimir(o) {
   const el = $('#os-papel'); el.innerHTML = osPapelHtml(o); el.style.fontSize = '';

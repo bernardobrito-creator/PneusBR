@@ -44,7 +44,7 @@ const migr = Object.fromEntries([
     ok((await col('clientes'))[0]?.doc === '52998224725', 'CPF no cadastro da nota fiscal');
     ok(await A.evaluate(() => window.__prints) === 1, 'abriu a impressão');
     const papel = await A.evaluate(() => document.querySelector('#os-papel').textContent);
-    ok(/Nº 0001/.test(papel) && /João Silva/.test(papel) && /ABC1D23/.test(papel) && /Lucas/.test(papel), 'folha com os dados'); ok(!/529|982|247/.test(papel), 'folha sem CPF');
+    ok(/Nº 0001/.test(papel) && /João Silva/.test(papel) && /ABC1D23/.test(papel) && /Lucas/.test(papel), 'folha com os dados'); ok(!/529|982|247/.test(papel), 'folha sem CPF'); ok(!/ajud|Vinícius/i.test(papel), 'folha sem quem ajudou');
     out.c.pag1 = await pdf('os-folha'); ok(out.c.pag1 === 1, 'uma página');
     await A.click('[data-acao="os-branco"]'); out.c.pagBranco = await pdf('os-branco'); ok(out.c.pagBranco === 1, 'folha em branco em uma página');
 
