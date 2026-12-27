@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-Wf7FtcnL0aACOQtTTCQIFK2eMj7gNWkHV5p6Nih9J5Q='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-AGAtjBzbW4mmkFcsFMP3SnLNKnQQ3lqX5KTGV5TqOi4=' 'sha256-b958ZA8kCpjFoNg+H8FJvfWIzwMTbAcrDF0Zi6HZ+z8=' 'sha256-ZXTzJtSjqGTcbKO4YGREEny3v1nsNu+tuGBnCBrL0Gg=' 'sha256-V0WRkjfvpVzbL48OPob7xRDR+k1Bv8oBQw5xxLwCEy4='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://mjojodmrckyzfhrbaswt.supabase.co wss://mjojodmrckyzfhrbaswt.supabase.co https://brasilapi.com.br https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <style id="sem-moldura">html{display:none!important}</style>
 <script>if (window.top === window.self) document.getElementById('sem-moldura').remove();</script>
@@ -142,7 +142,7 @@ body.em-inicio .aviso-bola b,body.em-inicio .aviso-bola i{background:none;border
   .in-atalhos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 0 calc(var(--rail) - 8px)}
   .in-atalhos a{height:40px;padding:0 10px 0 12px;gap:7px;font-size:13px;justify-content:flex-start}
   .in-atalhos .i{width:16px;height:16px}
-  .in-atalhos a:last-child{grid-column:1 / -1;justify-content:center}
+  .in-atalhos a:last-child:nth-child(odd){grid-column:1 / -1;justify-content:center}
 }
 @media (prefers-reduced-motion: reduce){ .rail{transition:none} .in-atalhos a{transition:none} }
 
@@ -742,6 +742,71 @@ body.tem-aviso .topo .status{margin-right:52px}
   .sec-h h1{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ordem de serviço (27/12/2026) */
+.os-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.os-grid>*{min-width:0}
+.os-form{padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.os-form h3,.os-fila h3{margin:0;font-size:15px}
+.os-form .form-g{margin:0}
+.os-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#os-placa{text-transform:uppercase}
+.os-info{font-size:13px;color:var(--muted)}
+.os-info .chips{margin-top:6px}
+.os-info .chip{white-space:normal;text-align:left}
+.os-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.os-lista{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.os-lista li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:4px 4px 4px 11px;font-size:14px;overflow-wrap:anywhere}
+.os-bt{display:flex;gap:8px;flex-wrap:wrap}
+.os-fila{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.os-mec{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.os-mec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.os-card{border-top:1px solid var(--line);padding-top:9px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.os-card .pos{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;min-width:26px}
+.os-card .q{display:grid;gap:2px;overflow-wrap:anywhere}
+.os-card small{color:var(--muted);font-size:12.5px}
+.os-card .os-bt{grid-column:2;gap:6px}
+.os-card .sel-quem{min-width:112px;width:auto}
+@media (max-width:1040px){ .os-grid{grid-template-columns:minmax(0,1fr)} }
+/* folha A4 da ordem: só existe na impressão (e fora da tela para medir o tamanho) */
+#os-papel{display:none}
+#os-papel.medir{display:flex;visibility:hidden;position:absolute;left:-9999px;top:0}
+#os-papel{box-sizing:border-box;width:194mm;height:278mm;overflow:hidden;flex-direction:column;gap:.75em;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.3}
+#os-papel *{box-sizing:border-box}
+#os-papel>*{flex:none}
+#os-papel .cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:.5em}
+#os-papel .cab b{font-size:2em;letter-spacing:-.02em;line-height:1}
+#os-papel .cab .n{text-align:right}
+#os-papel .cab .n b{font-size:2.3em}
+#os-papel .mec{display:grid;grid-template-columns:1.4fr 1fr;border:2.5px solid #000}
+#os-papel .mec>div{padding:.35em .7em}
+#os-papel .mec>div+div{border-left:1.5px solid #000}
+#os-papel .mec b{display:block;font-size:2em;line-height:1.15;min-height:1.15em;overflow-wrap:anywhere}
+#os-papel .mec div+div b{font-size:1.4em;line-height:1.6}
+#os-papel small{font-size:.8em;text-transform:uppercase;letter-spacing:.04em;color:#333}
+#os-papel .dados{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid #000;border-width:1px 0 0 1px}
+#os-papel .dados>div{border:1px solid #000;border-width:0 1px 1px 0;padding:.25em .55em;grid-column:span 2;min-width:0}
+#os-papel .dados .g4{grid-column:span 4}
+#os-papel .dados b{display:block;font-size:1.25em;min-height:1.35em;overflow-wrap:anywhere}
+#os-papel h4{margin:0 0 .3em;font-size:1em;text-transform:uppercase;letter-spacing:.04em}
+#os-papel .sv{list-style:none;margin:0;padding:0;border-top:1px solid #000}
+#os-papel .sv li{display:flex;align-items:center;gap:.6em;border-bottom:1px solid #777;font-size:1.25em;font-weight:700;padding:.22em 0;min-height:1.8em;overflow-wrap:anywhere}
+#os-papel i.q{flex:none;display:inline-block;width:1em;height:1em;border:1.5px solid #000;vertical-align:-.12em}
+#os-papel .rel{border:1px solid #000;padding:.4em .6em;font-size:1.1em;white-space:pre-wrap;overflow-wrap:anywhere}
+#os-papel .chk{display:grid;grid-template-columns:1fr 1fr;column-gap:1.4em}
+#os-papel .chk div{display:flex;justify-content:space-between;border-bottom:1px solid #999;padding:.24em 0}
+#os-papel .cresce{flex:1 1 0;min-height:7.5em;display:flex;flex-direction:column}
+#os-papel .cresce .l{flex:1;border-bottom:1px solid #777;min-height:1.7em}
+#os-papel table{width:100%;border-collapse:collapse}
+#os-papel th,#os-papel td{border:1px solid #000;padding:.2em .5em;text-align:left;height:1.9em}
+#os-papel th{font-size:.85em}
+#os-papel .pe{display:grid;grid-template-columns:1fr 1fr;gap:.9em 1.6em}
+#os-papel .pe div{border-bottom:1px solid #000;padding-bottom:.1em;min-height:1.7em;display:flex;align-items:flex-end}
+@media print{
+  html.imprime-os,html.imprime-os body{background:#fff!important;height:auto!important;padding:0!important;margin:0!important;color-scheme:light}
+  html.imprime-os body>*:not(#os-papel),html.imprime-os body::before{display:none!important}
+  html.imprime-os #os-papel{display:flex!important;visibility:visible;position:static}
+}
+@page{size:A4 portrait;margin:8mm}
 /* lançar rápido e onde caiu (21/12/2026) */
 .rap-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rap-bar .btn{white-space:normal;max-width:100%;text-align:left}
@@ -813,6 +878,8 @@ body.tem-aviso .topo .status{margin-right:52px}
     <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6Z"/><path d="M8.5 9.5c.3 2.6 2.4 4.8 5 5.2l1.2-1.2 1.8.8-.4 1.5c-4.4.3-8.6-3.7-8.4-8l1.5-.4.8 1.8-1.5.3Z"/></symbol>
     <symbol id="ic-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
     <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17S6 15 6 9.5Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="ic-os" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M8.5 10h7M8.5 14h7M8.5 18h4"/></symbol>
+    <symbol id="ic-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></symbol>
     <symbol id="ic-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="ic-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5"/><path d="M10 12.5h4"/></symbol>
   </defs>
@@ -821,6 +888,7 @@ body.tem-aviso .topo .status{margin-right:52px}
 <nav class="rail" aria-label="Seções">
   <a class="marca" href="#inicio" aria-label="PneusBR, início" data-tip="Início"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="pn" cx="16" cy="16" r="12.4" stroke-width="4.4"/><circle class="sulco" cx="16" cy="16" r="14.1" stroke-width="1.3" stroke-dasharray="1.6 2.1"/><circle class="aro" cx="16" cy="16" r="8.2" stroke-width="1.3"/><path class="aro" d="M16 13.4V7.8M18.47 15.2l5.33-1.73M17.53 18.1l3.29 4.53M14.47 18.1l-3.29 4.53M13.53 15.2l-5.33-1.73" stroke-width="1.6" stroke-linecap="round"/><circle class="cubo" cx="16" cy="16" r="2.5"/></svg></a>
   <a href="#registrar" data-tab="registrar" data-tip="Registrar (leitor)" aria-label="Registrar"><svg class="i"><use href="#ic-scan"/></svg></a>
+  <a href="#ordens" data-tab="ordens" data-tip="Ordem de serviço" aria-label="Ordem de serviço"><svg class="i"><use href="#ic-os"/></svg><span class="badge" id="badge-ordens" hidden></span></a>
   <a href="#produtos" data-tab="produtos" data-tip="Produtos e estoque" aria-label="Produtos e estoque"><svg class="i"><use href="#ic-box"/></svg></a>
   <a href="#servicos" data-tab="servicos" data-tip="Serviços" aria-label="Serviços"><svg class="i"><use href="#ic-wrench"/></svg></a>
   <a href="#movimentacoes" data-tab="movimentacoes" data-tip="Movimentações" aria-label="Movimentações"><svg class="i"><use href="#ic-swap"/></svg></a>
@@ -832,13 +900,14 @@ body.tem-aviso .topo .status{margin-right:52px}
     <button class="rb" type="button" id="btn-ajustes" data-tip="Configurações"><span class="vh" id="btn-ajustes-nome">Configurações: caixa, faturamento, balanço, preços, rotina e ajustes</span><svg class="i" aria-hidden="true"><use href="#ic-gear"/></svg><span class="badge" id="badge-rotina" aria-hidden="true" hidden></span><span class="sdot" id="rail-dot"></span></button>
   </div>
 </nav>
+<div id="os-papel" aria-hidden="true"></div>
 <div class="tip" id="tip" hidden></div>
 <aside class="aviso" id="aviso" hidden></aside>
 <section class="inicio" id="inicio" aria-label="Início" hidden>
   <div class="in-fundo"></div>
   <div class="in-cab"><h1 class="in-marca in-anima">Pneus<span>BR</span></h1></div>
   <div class="in-palco" id="in-palco3d" aria-hidden="true"></div>
-  <nav class="in-atalhos in-anima" aria-label="Atalhos"><a href="#registrar"><svg class="i"><use href="#ic-scan"/></svg>Registrar</a><a href="#produtos"><svg class="i"><use href="#ic-box"/></svg>Produtos</a><a href="#servicos"><svg class="i"><use href="#ic-wrench"/></svg>Serviços</a><a href="#movimentacoes"><svg class="i"><use href="#ic-swap"/></svg>Movimentações</a><a href="#pagar"><svg class="i"><use href="#ic-docout"/></svg>Notas a pagar</a><a href="#receber"><svg class="i"><use href="#ic-docin"/></svg>Notas a receber</a><a href="#retornos"><svg class="i"><use href="#ic-person"/></svg>Clientes</a></nav>
+  <nav class="in-atalhos in-anima" aria-label="Atalhos"><a href="#registrar"><svg class="i"><use href="#ic-scan"/></svg>Registrar</a><a href="#ordens"><svg class="i"><use href="#ic-os"/></svg>Ordem de serviço</a><a href="#produtos"><svg class="i"><use href="#ic-box"/></svg>Produtos</a><a href="#servicos"><svg class="i"><use href="#ic-wrench"/></svg>Serviços</a><a href="#movimentacoes"><svg class="i"><use href="#ic-swap"/></svg>Movimentações</a><a href="#pagar"><svg class="i"><use href="#ic-docout"/></svg>Notas a pagar</a><a href="#receber"><svg class="i"><use href="#ic-docin"/></svg>Notas a receber</a><a href="#retornos"><svg class="i"><use href="#ic-person"/></svg>Clientes</a></nav>
 </section>
 
 <div class="app">
@@ -1069,6 +1138,37 @@ body.tem-aviso .topo .status{margin-right:52px}
     <div class="medidor mb" id="nr-medidor"></div>
     <div class="toolbar mb"><div class="seg" id="nr-filtro"></div><div class="seg" id="nr-ordem" aria-label="Organizar"></div><input class="inp" id="nr-q" type="search" placeholder="Buscar cliente, veículo, telefone ou item" style="flex:1;min-width:180px"></div>
     <div class="tabela-wrap"><table class="t" id="nr-tab"><thead><tr><th>Data da nota</th><th>Cliente</th><th>Nota / descrição</th><th>Parcela</th><th class="num">Valor</th><th>Preocupação</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- ORDEM DE SERVIÇO -->
+  <section data-view="ordens" hidden>
+    <div class="sec-h">
+      <div><h1>Ordem de serviço</h1><p>Cadastre o cliente que chegou, imprima a folha e ponha na pasta do mecânico. Na próxima visita, digite o nome ou a placa e o resto se preenche.</p></div>
+      <div class="toolbar"><button class="btn" type="button" data-acao="os-branco"><svg class="i"><use href="#ic-print"/></svg>Folha em branco</button></div>
+    </div>
+    <div class="os-grid">
+      <div class="card os-form" id="os-form">
+        <div class="os-topo"><h3 id="os-titulo">Nova ordem</h3><button class="btn sm" type="button" data-acao="os-colar" aria-expanded="false" id="os-colar-bt"><svg class="i"><use href="#ic-chat"/></svg>Colar do WhatsApp</button></div>
+        <div id="os-colar" hidden><label class="f">Mensagem do cliente, do Lucas ou do Cláudio<textarea class="inp" id="os-msg" rows="6" placeholder="Nome: ...&#10;Telefone: ...&#10;Placa: ...&#10;Modelo e ano: ...&#10;Km: ...&#10;Serviço ou problema: ..."></textarea></label><div class="os-info" id="os-msg-st"></div></div>
+        <div class="form-g"><label class="f">Nome do cliente<input class="inp" id="os-nome" list="os-nomes" autocomplete="off" maxlength="80"></label><label class="f">Placa<input class="inp mono" id="os-placa" autocomplete="off" maxlength="8" placeholder="ABC1D23"></label></div>
+        <datalist id="os-nomes"></datalist>
+        <div class="os-info" id="os-info" hidden></div>
+        <div class="form-g"><label class="f">Telefone (WhatsApp)<input class="inp" id="os-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="(33) 99999-9999"></label><label class="f">Modelo do carro<input class="inp" id="os-veic" autocomplete="off" maxlength="50" placeholder="Ex.: Gol 1.6"></label></div>
+        <label class="chk"><input type="checkbox" id="os-semtel">O cliente não quis dar o telefone</label>
+        <div class="form-g3"><label class="f">Ano<input class="inp" id="os-ano" inputmode="numeric" autocomplete="off" maxlength="9"></label><label class="f">Km<input class="inp" id="os-km" inputmode="numeric" autocomplete="off" maxlength="10"></label><label class="f">Cor<input class="inp" id="os-cor" autocomplete="off" maxlength="20"></label></div>
+        <label class="f">CPF ou CNPJ (opcional, não sai na folha)<input class="inp mono" id="os-doc" autocomplete="off" maxlength="18"></label>
+        <div><h3>O que vai ser feito</h3><div class="chips" id="os-rapidos" style="margin:8px 0"></div>
+          <div class="os-add"><input class="inp" id="os-serv" list="os-servs" autocomplete="off" maxlength="80" placeholder="Outro serviço" aria-label="Outro serviço"><button class="btn" type="button" data-acao="os-add"><svg class="i"><use href="#ic-plus"/></svg>Adicionar</button></div>
+          <datalist id="os-servs"></datalist><ul class="os-lista" id="os-lista" style="margin-top:8px"></ul></div>
+        <label class="f">O que o cliente relatou<textarea class="inp" id="os-relato" rows="2" maxlength="600" placeholder="Ex.: barulho na roda da frente quando passa em buraco"></textarea></label>
+        <div><h3>Mecânico responsável</h3><div class="chips" id="os-resp" style="margin-top:8px"></div></div>
+        <div><h3>Quem ajuda (opcional)</h3><div class="chips" id="os-ajuda" style="margin-top:8px"></div></div>
+        <label class="f">Entrega combinada<input class="inp" id="os-prazo" autocomplete="off" maxlength="40" placeholder="Ex.: hoje, 17h"></label>
+        <span class="erro-txt" id="os-erro" role="alert"></span>
+        <div class="os-bt"><button class="btn primary" type="button" data-acao="os-salvar" data-imp="1"><svg class="i"><use href="#ic-print"/></svg>Salvar e imprimir</button><button class="btn" type="button" data-acao="os-salvar">Só salvar</button><button class="btn ghost" type="button" data-acao="os-limpar">Limpar</button><button class="btn ghost" type="button" data-acao="os-cancelar" id="os-cancelar" hidden>Cancelar ordem</button></div>
+      </div>
+      <div class="os-fila" id="os-fila"></div>
+    </div>
   </section>
 
   <!-- CLIENTES (serviços de cada cliente e retorno) -->
@@ -1826,7 +1926,7 @@ const S = {
   tab: 'registrar', ultimo: null, pendente: null, semPreco: null,
   sync: { rodando: false, erro: null, perm: 'unknown' },
   pGrupo: 'Todos', semana: inicioSemana(hoje()), filtroNotas: { pagar: 'aberto', receber: 'aberto' }, nivelNotas: null, medAjuste: false, ordemNotas: { pagar: ls.get('ordem-pagar') || 'data', receber: ls.get('ordem-receber') || 'data' }, rotEditar: false, nd: null,
-  integrantesDoc: null, vinculos: new Map(), nfs: new Map(), clientes: new Map(), dono: null, retornos: new Map(), rtConfigDoc: null, rtFiltro: 'proximo', rtDraft: null, rtVisao: 'clientes', rtOutros: [], pagamentos: new Map(), semPag: null,
+  integrantesDoc: null, vinculos: new Map(), nfs: new Map(), clientes: new Map(), dono: null, retornos: new Map(), ordens: new Map(), os: null, rtConfigDoc: null, rtFiltro: 'proximo', rtDraft: null, rtVisao: 'clientes', rtOutros: [], pagamentos: new Map(), semPag: null,
   quem: null, pedeQuem: null, nf: null, nfFiltro: 'mes', mesInt: hoje().slice(0, 7), intFiltro: 'todos'
 };
 const SESSAO = rid(6);
@@ -3012,6 +3112,7 @@ function renderBadges() {
   const set = (id, n) => { const el = $('#' + id); el.hidden = !n; el.textContent = n > 99 ? '99+' : String(n); };
   set('badge-pagar', vp); set('badge-receber', vr);
   set('badge-retornos', [...S.retornos.values()].filter(r => rtEstado(r) === 'chamar').length);
+  set('badge-ordens', [...S.ordens.values()].filter(o => o.status === 'fila').length);
   const nRot = pendentesRotinaHoje();
   set('badge-rotina', nRot);
   $('#btn-ajustes').dataset.tip = nRot ? `Configurações · ${nRot} tarefa${nRot > 1 ? 's' : ''} da rotina para hoje` : 'Configurações';
@@ -4019,15 +4120,19 @@ function rtUltimoHtml(it, est) {
 const telChave = t => String(t || '').replace(/\D/g, '').slice(-8);
 function clientesLista() {
   const recs = [...S.retornos.entries()].filter(([, r]) => r && r.nome).sort((a, b) => (a[1].criadoEm || 0) - (b[1].criadoEm || 0));
-  const grupos = new Map(), porNome = new Map(), g = k => { if (!grupos.has(k)) grupos.set(k, { key: k, recs: [] }); return grupos.get(k); };
+  const grupos = new Map(), porNome = new Map(), g = k => { if (!grupos.has(k)) grupos.set(k, { key: k, recs: [], ords: [] }); return grupos.get(k); };
+  const ords = [...S.ordens.entries()].filter(([, o]) => o && o.nome && o.status !== 'cancelada');
+  for (const [id, r] of ords) { const t = telChave(r.tel); if (!t) continue; const n = norm(r.nome), k = n + '|' + t; g(k).ords.push({ id, r }); if (!porNome.has(n)) porNome.set(n, new Set()); porNome.get(n).add(k); }
   for (const [id, r] of recs) { const t = telChave(r.tel); if (!t) continue; const n = norm(r.nome), k = n + '|' + t; g(k).recs.push({ id, r }); if (!porNome.has(n)) porNome.set(n, new Set()); porNome.get(n).add(k); }
   for (const [id, r] of recs) { if (telChave(r.tel)) continue; const n = norm(r.nome), ks = porNome.get(n); g(ks && ks.size === 1 ? [...ks][0] : n + '|').recs.push({ id, r }); }
+  for (const [id, r] of ords) { if (telChave(r.tel)) continue; const n = norm(r.nome), ks = porNome.get(n); g(ks && ks.size === 1 ? [...ks][0] : n + '|').ords.push({ id, r }); }
   return [...grupos.values()].map(c => {
     c.recs.sort((a, b) => (b.r.feito || '').localeCompare(a.r.feito || '') || (b.r.criadoEm || 0) - (a.r.criadoEm || 0));
-    const ult = c.recs[0].r, comTel = c.recs.find(x => x.r.tel), veics = new Map();
-    for (const x of c.recs) { const v = [x.r.veiculo, x.r.placa].filter(Boolean).join(' '); if (v && !veics.has(norm(v))) veics.set(norm(v), v); }
+    c.ords.sort((a, b) => (b.r.criadoEm || 0) - (a.r.criadoEm || 0));
+    const o0 = c.ords[0]?.r, ult = c.recs[0]?.r || { ...o0, feito: o0.data, servico: (o0.servicos || []).map(x => x.nome).join(', ') }, comTel = [...c.recs, ...c.ords].find(x => x.r.tel), veics = new Map();
+    for (const x of [...c.recs, ...c.ords]) { const v = [x.r.veiculo, x.r.placa].filter(Boolean).join(' '); if (v && !veics.has(norm(v))) veics.set(norm(v), v); }
     const abertos = c.recs.filter(x => ['chamar', 'proximo', 'avisado'].includes(rtEstado(x.r))).map(x => x.r.adiadoPara || x.r.volta).sort();
-    return { key: c.key, nome: ult.nome, tel: comTel ? comTel.r.tel : '', veics: [...veics.values()], recs: c.recs, ultimo: ult.feito, ultServ: ult.servico, proximo: abertos[0] || null, chamar: c.recs.some(x => rtEstado(x.r) === 'chamar') };
+    return { key: c.key, nome: ult.nome, tel: comTel ? comTel.r.tel : '', veics: [...veics.values()], recs: c.recs, ords: c.ords, osAberta: c.ords.some(x => x.r.status === 'fila'), u: ult, ultimo: ult.feito, ultServ: ult.servico, proximo: abertos[0] || null, chamar: c.recs.some(x => rtEstado(x.r) === 'chamar') };
   }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 const clienteDe = id => clientesLista().find(c => c.recs.some(x => x.id === id)) || null;
@@ -4048,7 +4153,7 @@ VIEWS.retornos = () => {
       <div class="rt-b">${tem ? `<button class="btn primary sm" type="button" data-acao="rt-chamar" data-id="${esc(x.id)}" ${S.podeEscrever ? '' : 'disabled'}>${ico('chat')}Chamar no WhatsApp</button>` : `<span class="pill red">Sem WhatsApp</span>`}<button class="btn sm" type="button" data-acao="rt-abrir" data-id="${esc(x.id)}">${tem ? 'Mais' : 'Pôr WhatsApp'}</button></div></li>`;
   };
   const prox = todos.filter(x => x.st === 'proximo').sort((a, b) => a.vence.localeCompare(b.vence))[0];
-  $('#rt-hoje').innerHTML = !regs.length
+  $('#rt-hoje').innerHTML = !clientes.length
     ? `<div class="card bloco"><b>Nenhum cliente cadastrado ainda</b><p class="muted" style="margin:0">Depois do serviço, clique em <b>Cadastrar serviço</b> (ou em <b>Ligar ao cliente</b>, que aparece no Registrar depois de cada serviço). Serviços com prazo (${esc(rtCfg().servicos.filter(s => s.ativo !== false).map(s => s.nome.toLowerCase()).join(', ') || 'nenhum ainda')}) também entram nos lembretes: quando chegar a hora, o cliente aparece aqui para chamar no WhatsApp.</p></div>`
     : !todos.length ? '' : `<div class="card rt-hoje"><div class="rt-hoje-h"><h3>Clientes para chamar hoje</h3><span class="muted">${chamar.length ? `${chamar.length} cliente${chamar.length === 1 ? '' : 's'}` : 'ninguém hoje' + (prox ? ` · o próximo é ${esc(prox.r.nome)} (${esc(prox.r.servico.toLowerCase())}), em ${fmtData(prox.vence)}` : '')}</span></div>
       ${chamar.length ? `<ul class="rt-lista">${chamar.map(linhaHoje).join('')}</ul>` : ''}</div>`;
@@ -4078,16 +4183,17 @@ function renderClientesTab(lista, q) {
   if (q) { const qd = q.replace(/\D/g, ''); l = l.filter(c => norm([c.nome, c.tel, ...c.veics, ...c.recs.map(x => [x.r.servico, x.r.placa, x.r.obs].join(' '))].join(' ')).includes(q) || (qd && String(c.tel || '').replace(/\D/g, '').includes(qd))); }
   const tb = $('#cl-tab tbody');
   if (!l.length) { tb.innerHTML = `<tr><td colspan="5" class="vazio-t">${lista.length ? 'Nenhum cliente com essa busca.' : 'Os clientes aparecem aqui, cada um com os serviços feitos.'}</td></tr>`; return; }
-  tb.innerHTML = l.slice(0, 500).map(c => `<tr class="click" data-acao="cl-abrir" data-key="${esc(c.key)}"><td class="nome"><b>${esc(c.nome)}</b><span class="sub">${esc(c.tel || 'sem WhatsApp')}</span></td><td>${esc(c.veics.join(' · ') || '—')}</td><td class="num">${c.recs.length}</td><td>${esc(c.ultServ)}<span class="sub">${fmtData(c.ultimo)}</span></td><td>${c.proximo ? `<span class="mono">${fmtData(c.proximo)}</span>${c.chamar ? ' <span class="pill red">Chamar</span>' : ''}` : '<span class="muted">—</span>'}</td></tr>`).join('');
+  tb.innerHTML = l.slice(0, 500).map(c => `<tr class="click" data-acao="cl-abrir" data-key="${esc(c.key)}"><td class="nome"><b>${esc(c.nome)}</b><span class="sub">${esc(c.tel || 'sem WhatsApp')}</span></td><td>${esc(c.veics.join(' · ') || '—')}</td><td class="num">${c.recs.length}</td><td>${esc(c.ultServ)}${c.osAberta ? ' <span class="pill ink">Na oficina</span>' : ''}<span class="sub">${fmtData(c.ultimo)}</span></td><td>${c.proximo ? `<span class="mono">${fmtData(c.proximo)}</span>${c.chamar ? ' <span class="pill red">Chamar</span>' : ''}` : '<span class="muted">—</span>'}</td></tr>`).join('');
 }
 function abrirCliente(key) {
   const c = clientesLista().find(x => x.key === key);
   if (!c) { fecharDrawer(); return; }
   const ed = S.podeEscrever, num = rtWhats(c.tel);
   abrirDrawer(`<div class="pn-h"><div><h2>${esc(c.nome)}</h2><div class="sub">${esc([c.tel || 'sem WhatsApp', ...c.veics].join(' · '))}</div></div><button class="btn sm ghost" type="button" data-acao="fechar-drawer" aria-label="Fechar">${ico('x')}</button></div>
-    <div class="toolbar">${ed ? `<button class="btn primary" type="button" data-acao="cl-servico" data-key="${esc(key)}">${ico('plus')}Cadastrar serviço</button>` : ''}${num ? `<button class="btn" type="button" data-acao="cl-whats" data-key="${esc(key)}">${ico('chat')}Conversar no WhatsApp</button>` : ''}</div>
+    <div class="toolbar">${ed ? `<button class="btn primary" type="button" data-acao="cl-servico" data-key="${esc(key)}">${ico('plus')}Cadastrar serviço</button><button class="btn" type="button" data-acao="os-de-cliente" data-key="${esc(key)}">${ico('os')}Nova ordem de serviço</button>` : ''}${num ? `<button class="btn" type="button" data-acao="cl-whats" data-key="${esc(key)}">${ico('chat')}Conversar no WhatsApp</button>` : ''}</div>
     <section><h3>Serviços feitos (${c.recs.length})</h3>
       <div class="tabela-wrap"><table class="t" id="cl-hist"><thead><tr><th>Data</th><th>Serviço</th><th>Veículo</th><th>Retorno</th></tr></thead><tbody>${c.recs.map(x => { const st = rtEstado(x.r), [sn, sc] = RT_SIT[st]; return `<tr class="click" data-acao="rt-abrir" data-id="${esc(x.id)}"><td class="mono" style="white-space:nowrap">${fmtData(x.r.feito)}</td><td>${esc(x.r.servico)}${x.r.quem ? `<span class="sub">feito por ${esc(nomeInteg(x.r.quem))}</span>` : ''}${x.r.obs ? `<span class="sub">${esc(x.r.obs)}</span>` : ''}</td><td>${esc([x.r.veiculo, x.r.placa].filter(Boolean).join(' ') || '—')}</td><td><span class="pill ${sc}">${st === 'proximo' ? 'Volta em ' + fmtData(x.r.adiadoPara || x.r.volta) : sn}</span></td></tr>`; }).join('')}</tbody></table></div></section>
+    ${c.ords.length ? `<section><h3>Ordens de serviço (${c.ords.length})</h3><div class="tabela-wrap"><table class="t" id="cl-ords"><thead><tr><th>Nº</th><th>Data</th><th>Serviço</th><th>Situação</th></tr></thead><tbody>${c.ords.map(x => `<tr class="click" data-acao="os-abrir" data-id="${esc(x.id)}"><td class="mono">${osNum(x.r)}</td><td class="mono">${fmtData(x.r.data)}</td><td>${esc((x.r.servicos || []).map(s => s.nome).join(', '))}</td><td>${x.r.status === 'pronto' ? '<span class="pill soft">Pronto</span>' : '<span class="pill ink">Na fila</span>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
     ${ed ? `<section><h3>Dados do cliente</h3><div class="form-g"><label class="f">Nome<input class="inp" id="cl-nome" value="${esc(c.nome)}"></label><label class="f">WhatsApp<input class="inp" id="cl-tel" type="tel" inputmode="tel" value="${esc(c.tel)}" placeholder="(33) 99999-9999"></label></div>
       <span class="erro-txt" id="cl-erro"></span><div><button class="btn" type="button" data-acao="cl-salvar" data-key="${esc(key)}">Salvar em todos os serviços do cliente</button></div></section>` : ''}
     <div class="pn-acoes"><span class="sp"></span><button class="btn primary" type="button" data-acao="fechar-drawer">Fechar</button></div>`, { tipo: 'cliente', key });
@@ -4098,8 +4204,9 @@ function clSalvar(key) {
   if (!nome) return er('Informe o nome.');
   if (tel && !rtWhats(tel)) return er('Confira o WhatsApp: DDD e número (ex.: 33 99999-9999).');
   for (const x of c.recs) if (x.r.nome !== nome || (x.r.tel || '') !== tel) rtMudar(x.id, { nome, tel });
+  for (const x of c.ords) if (x.r.nome !== nome || (x.r.tel || '') !== tel) osMudar(x.id, { nome, tel });
   toast('Dados do cliente salvos.'); render();
-  const novo = clienteDe(c.recs[0].id); if (novo) abrirCliente(novo.key);
+  const novo = clientesLista().find(x => x.recs.some(y => y.id === c.recs[0]?.id) || x.ords.some(y => y.id === c.ords[0]?.id)); if (novo) abrirCliente(novo.key);
 }
 function renderRtOutros() {
   const el = $('#rt-outros'); if (!el) return;
@@ -4143,6 +4250,27 @@ function rtCompletar() {
   const r = [...S.retornos.values()].filter(x => norm(x.nome || '') === n).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0))[0]; if (!r) return;
   [['#rt-tel', r.tel], ['#rt-veic', r.veiculo], ['#rt-placa', r.placa]].forEach(([s, v]) => { const el = $(s); if (el && !el.value && v) el.value = v; });
 }
+// guarda no histórico do cliente os serviços feitos (com prazo de voltar ou não); usado aqui e na ordem de serviço
+function gravarServCliente({ nome, tel, veiculo, placa, obs, feito, origem, extra }, ids, outros) {
+  const c = rtCfg(), novos = [];
+  const fecharAnterior = (servicoId, novoId) => { for (const [oid, o] of S.retornos) if (o.volta && o.status !== 'voltou' && o.status !== 'parado' && o.servicoId === servicoId && norm(o.nome || '') === norm(nome) && (!o.placa || !placa || o.placa === placa) && o.feito <= feito) rtMudar(oid, { status: 'voltou', voltouEm: feito, voltouPor: novoId }); };
+  const base = { nome, tel, veiculo, placa }, resto = () => ({ avisos: [], avisadoEm: null, adiadoPara: null, obs, origem, ...extra, criadoEm: Date.now(), por: S.uid || null });
+  for (const sid of ids) {
+    const s = c.servicos.find(x => x.id === sid); if (!s) continue;
+    const id = rid(12);
+    // o mesmo cliente fez de novo o mesmo serviço: o lembrete antigo fica como "voltou"
+    fecharAnterior(sid, id);
+    S.retornos.set(id, { ...base, servicoId: s.id, servico: s.nome, meses: s.meses, feito, volta: addMeses(feito, s.meses), status: 'aberto', ...resto() });
+    rtSalvar(id); novos.push(s.nome.toLowerCase());
+  }
+  for (const o of outros) {
+    const id = rid(12), m = Number(o.meses) || 0, chave = o.sid ? 'cat:' + o.sid : 'txt:' + norm(o.nome).slice(0, 60);
+    if (m) fecharAnterior(chave, id);
+    S.retornos.set(id, { ...base, servicoId: chave, servico: o.nome, servCat: o.sid || null, meses: m, feito, volta: m ? addMeses(feito, m) : null, status: m ? 'aberto' : 'feito', ...resto() });
+    rtSalvar(id); novos.push(o.nome.toLowerCase());
+  }
+  return novos;
+}
 function salvarNovoRetorno() {
   const v = id => ($('#' + id)?.value || '').trim(), er = m => { $('#rt-erro').textContent = m; };
   const nome = v('rt-nome'), tel = v('rt-tel'), veiculo = v('rt-veic'), placa = v('rt-placa').toUpperCase(), feito = v('rt-feito'), obs = v('rt-obs');
@@ -4152,24 +4280,10 @@ function salvarNovoRetorno() {
   if (!ids.length && !outros.length) return er('Marque ou adicione pelo menos um serviço.');
   if (!feito || feito > hoje()) return er('A data do serviço não pode ser no futuro.');
   if (tel && !rtWhats(tel)) return er('Confira o WhatsApp: DDD e número (ex.: 33 99999-9999).');
-  const c = rtCfg(), item = drawerAberto?.item || null, novos = [], extra = {};
+  const item = drawerAberto?.item || null, extra = {};
   // veio de um registro do Registrar com um só serviço: guarda o valor e quem fez
   if (item && ids.length + outros.length === 1) { const f = acharItem(item); if (f) { extra.valor = f.it.total; const q = quemDe(f.it); if (q) extra.quem = q; } }
-  const fecharAnterior = (servicoId, novoId) => { for (const [oid, o] of S.retornos) if (o.volta && o.status !== 'voltou' && o.status !== 'parado' && o.servicoId === servicoId && norm(o.nome || '') === norm(nome) && (!o.placa || !placa || o.placa === placa) && o.feito <= feito) rtMudar(oid, { status: 'voltou', voltouEm: feito, voltouPor: novoId }); };
-  for (const sid of ids) {
-    const s = c.servicos.find(x => x.id === sid); if (!s) continue;
-    const id = rid(12);
-    // o mesmo cliente fez de novo o mesmo serviço: o lembrete antigo fica como "voltou"
-    fecharAnterior(sid, id);
-    S.retornos.set(id, { nome, tel, veiculo, placa, servicoId: s.id, servico: s.nome, meses: s.meses, feito, volta: addMeses(feito, s.meses), status: 'aberto', avisos: [], avisadoEm: null, adiadoPara: null, obs, origem: item ? { item } : null, ...extra, criadoEm: Date.now(), por: S.uid || null });
-    rtSalvar(id); novos.push(s.nome.toLowerCase());
-  }
-  for (const o of outros) {
-    const id = rid(12), m = Number(o.meses) || 0, chave = o.sid ? 'cat:' + o.sid : 'txt:' + norm(o.nome).slice(0, 60);
-    if (m) fecharAnterior(chave, id);
-    S.retornos.set(id, { nome, tel, veiculo, placa, servicoId: chave, servico: o.nome, servCat: o.sid || null, meses: m, feito, volta: m ? addMeses(feito, m) : null, status: m ? 'aberto' : 'feito', avisos: [], avisadoEm: null, adiadoPara: null, obs, origem: item ? { item } : null, ...extra, criadoEm: Date.now(), por: S.uid || null });
-    rtSalvar(id); novos.push(o.nome.toLowerCase());
-  }
+  const novos = gravarServCliente({ nome, tel, veiculo, placa, obs, feito, origem: item ? { item } : null, extra }, ids, outros);
   S.rtOutros = [];
   fecharDrawer(); toast(`${nome}: ${novos.join(' e ')} cadastrado${novos.length > 1 ? 's' : ''}.`); render();
 }
@@ -4793,6 +4907,218 @@ function marcarRotina(id, feito) {
   render();
 }
 function salvarRotinaLista(lista) { S.rotinaLista = lista; fila('rotina/lista', 'set', () => ({ itens: S.rotinaLista })); render(); }
+
+/* ================= ordem de serviço ================= */
+// Pedido do dono (27/12/2026): cadastrar quem chega, imprimir uma folha A4 para a pasta do mecânico e manter a fila.
+// Coleção `ordens`: { num, data, nome, tel, doc, veiculo, ano, placa, km, cor, servicos:[{nome,sid}], relato, resp, ajuda, prazo, status: fila|pronto|cancelada }.
+// "Pronto" manda os serviços para o histórico do cliente (retornos). A ordem não lança nada no caixa.
+const OS_RAPIDOS = ['Troca de óleo', 'Alinhamento', 'Balanceamento', 'Troca de pneu', 'Conserto de pneu', 'Freio', 'Suspensão', 'Revisão geral', 'Diagnóstico'];
+const OS_CHECK = ['Óleo e filtro do motor', 'Filtro de ar', 'Filtro de combustível', 'Filtro de cabine', 'Pastilhas e discos', 'Fluido de freio', 'Amortecedores e molas', 'Pivôs, buchas e terminais', 'Pneus e estepe', 'Correias', 'Arrefecimento', 'Velas e cabos', 'Bateria', 'Luzes e palhetas'];
+const OS_CAMPOS = { nome: 'os-nome', placa: 'os-placa', tel: 'os-tel', veiculo: 'os-veic', ano: 'os-ano', km: 'os-km', cor: 'os-cor', doc: 'os-doc', relato: 'os-relato', prazo: 'os-prazo' };
+const OS_FORA = ['brito', 'brenda']; // não trabalham na oficina
+const osNum = o => String(o.num || 0).padStart(4, '0');
+const osPlaca = p => String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const osMecs = val => integrantes().filter(x => (x.ativo !== false && !OS_FORA.includes(x.id)) || x.id === val);
+const osServico = nome => { const sv = servicosAtivos().find(x => norm(x.nome) === norm(nome)); return { nome: sv ? sv.nome : nome, sid: sv ? sv.id : null }; };
+function osMudar(id, patch) { const o = S.ordens.get(id); if (!o) return; S.ordens.set(id, { ...o, ...patch, atualizadoEm: Date.now(), atualizadoPor: S.uid || null }); return fila('ordens/' + id, 'set', () => S.ordens.get(id)); }
+function osNova(o) {
+  S.os = { id: o?.id || null, servicos: (o?.servicos || []).map(x => ({ ...x })), resp: o?.resp || null, ajuda: [...(o?.ajuda || [])] };
+  S.osAuto = {}; S.osCands = [];
+  for (const [k, id] of Object.entries(OS_CAMPOS)) $('#' + id).value = o?.[k] ? (k === 'doc' ? fmtDocBR(o[k]) : o[k]) : '';
+  $('#os-semtel').checked = !!(o && !o.tel); $('#os-msg').value = ''; $('#os-msg-st').textContent = ''; $('#os-serv').value = ''; $('#os-erro').textContent = '';
+  $('#os-colar').hidden = true; $('#os-colar-bt').setAttribute('aria-expanded', 'false');
+  $('#os-titulo').textContent = o?.id ? `Ordem nº ${osNum(o)}` : 'Nova ordem';
+  const c = $('#os-cancelar'); c.hidden = !(o?.id && o.status === 'fila'); delete c.dataset.confirm; c.textContent = 'Cancelar ordem';
+  osInfo(''); renderOsPartes();
+}
+function osInfo(h) { const el = $('#os-info'); el.innerHTML = h; el.hidden = !h; }
+function osAdd(nome) { nome = String(nome || '').trim(); if (!nome) return; if (!S.os.servicos.some(x => norm(x.nome) === norm(nome))) S.os.servicos.push(osServico(nome)); renderOsPartes(); }
+function renderOsPartes() {
+  const o = S.os, tem = n => o.servicos.some(x => norm(x.nome) === norm(n)), chip = (ac, v, n, on) => `<button type="button" class="chip" data-acao="${ac}" data-${ac === 'os-rap' ? 'n' : 'v'}="${esc(v)}" aria-pressed="${on}">${esc(n)}</button>`;
+  $('#os-rapidos').innerHTML = OS_RAPIDOS.map(n => chip('os-rap', n, n, tem(n))).join('');
+  $('#os-lista').innerHTML = o.servicos.map((x, i) => `<li><span>${esc(x.nome)}</span><button class="btn sm ghost" type="button" data-acao="os-del" data-i="${i}" aria-label="Tirar ${esc(x.nome)}">${ico('x')}</button></li>`).join('');
+  $('#os-resp').innerHTML = osMecs(o.resp).map(x => chip('os-resp', x.id, x.nome, o.resp === x.id)).join('');
+  $('#os-ajuda').innerHTML = osMecs().filter(x => x.id !== o.resp).map(x => chip('os-ajuda', x.id, x.nome, o.ajuda.includes(x.id))).join('');
+}
+// carros já atendidos: um por cliente e veículo, com o dado mais novo primeiro
+function osConhecidos() {
+  const l = [];
+  for (const o of S.ordens.values()) if (o.nome) l.push({ ...o, t: o.criadoEm || 0 });
+  for (const r of S.retornos.values()) if (r.nome) l.push({ nome: r.nome, tel: r.tel, veiculo: r.veiculo, placa: r.placa, t: r.criadoEm || 0 });
+  for (const c of S.clientes.values()) if (c.nome) for (const p of (c.placas?.length ? c.placas : [''])) l.push({ nome: c.nome, tel: c.tel, doc: c.doc, placa: p, t: 0 });
+  l.sort((a, b) => b.t - a.t);
+  const m = new Map();
+  for (const x of l) {
+    const base = norm(x.nome) + '|' + telChave(x.tel), pl = osPlaca(x.placa), k = base + '|' + (pl || norm(x.veiculo || '')), ant = m.get(k);
+    if (!ant) { m.set(k, { nome: x.nome, tel: x.tel || '', doc: x.doc || '', veiculo: x.veiculo || '', placa: pl, ano: x.ano || '', cor: x.cor || '' }); continue; }
+    for (const c of ['tel', 'doc', 'veiculo', 'ano', 'cor']) if (!ant[c] && x[c]) ant[c] = x[c];
+  }
+  // registro sem placa do mesmo cliente some quando já existe o carro completo
+  const t = [...m.values()], quem = x => norm(x.nome) + '|' + telChave(x.tel);
+  return t.filter(x => x.placa || !t.some(y => y !== x && y.placa && quem(y) === quem(x) && (!x.veiculo || norm(y.veiculo) === norm(x.veiculo))));
+}
+function osPreencher(c, tudo) {
+  for (const k of ['nome', 'placa', 'tel', 'veiculo', 'ano', 'cor', 'doc']) {
+    const el = $('#' + OS_CAMPOS[k]), v = c[k] ? (k === 'doc' ? fmtDocBR(c[k]) : c[k]) : '';
+    if (tudo ? (v || S.osAuto[k]) : (v && !el.value.trim())) { el.value = v; if (k !== 'nome' && k !== 'placa') S.osAuto[k] = v; else if (!tudo) S.osAuto[k] = v; }
+  }
+  if (c.tel) $('#os-semtel').checked = false;
+  osInfo(`Cliente já cadastrado: <b>${esc(c.nome)}</b>. Confira o telefone e anote o km de hoje.`);
+}
+// digitou um nome ou uma placa que já existe: completa o que está vazio; com mais de um carro ou xará, pergunta qual é
+function osCompletar(pelaPlaca) {
+  if (S.os.id) return;
+  const dig = pelaPlaca ? 'placa' : 'nome';
+  // desfaz o que foi preenchido sozinho; trocar só a placa (carro novo do mesmo cliente) mantém o telefone e o CPF
+  const carro = ['veiculo', 'ano', 'cor'], soCarro = pelaPlaca && !('nome' in S.osAuto), fica = {};
+  for (const [k, v] of Object.entries(S.osAuto)) { if (soCarro && !carro.includes(k)) { if (k !== dig) fica[k] = v; continue; } const el = $('#' + OS_CAMPOS[k]); if (k !== dig && el.value === v) el.value = ''; }
+  S.osAuto = fica; S.osCands = []; osInfo('');
+  const n = norm($('#os-nome').value), p = osPlaca($('#os-placa').value);
+  let l = pelaPlaca ? (p.length === 7 ? osConhecidos().filter(x => x.placa === p) : []) : (n ? osConhecidos().filter(x => norm(x.nome) === n) : []);
+  if (!pelaPlaca && p) { const so = l.filter(x => x.placa === p); if (so.length) l = so; }
+  if (!l.length) return;
+  if (l.length === 1) { osPreencher(l[0], false); return; }
+  S.osCands = l.slice(0, 8);
+  osInfo(`Já cadastrado. Qual é?<div class="chips">${S.osCands.map((c, i) => `<button type="button" class="chip" data-acao="os-cand" data-i="${i}">${esc([c.nome, [c.veiculo, c.placa].filter(Boolean).join(' '), c.tel ? 'final ' + telChave(c.tel).slice(-4) : ''].filter(Boolean).join(' · '))}</button>`).join('')}</div>`);
+}
+// lê a ficha que o cliente respondeu no WhatsApp ("Nome: ...", "Placa: ...") e o que der de texto solto
+const OS_ROTULOS = [
+  ['doc', /^(cpf|cnpj)/], ['tel', /^(telefone|tel\b|whats|zap|celular|contato|fone|numero)/], ['placa', /^placa/], ['km', /^(km|quilometragem|kilometragem)/],
+  ['veiculo', /^(modelo|carro|veiculo|marca)/], ['ano', /^ano/], ['cor', /^cor\b/], ['prazo', /^(entrega|prazo)/],
+  ['serv', /^(servico|problema|defeito|relato|diagnostico|motivo|o que|qual (o )?(servico|problema))/], ['nome', /^(nome|cliente)/]
+];
+const OS_PLACA_RE = /\b([A-Za-z]{3})[\s-]?(\d[A-Za-z0-9]\d{2})\b/;
+function osLerMsg(txt) {
+  const r = {}, soltas = []; let ult = null;
+  for (const bruta of String(txt || '').split(/\r?\n/)) {
+    const l = bruta.replace(/^\[[^\]]*\]\s*[^:]+:\s*/, '').replace(/[*_~]/g, '').replace(/^[^\p{L}\p{N}(+]+/u, '').replace(/^\d{1,2}\s*[.)\-]\s*(?=\p{L})/u, '').trim();
+    if (!l) continue;
+    const m = l.match(/^([^:]{2,60}?)\s*:\s*(.*)$/), rot = m && OS_ROTULOS.find(([, re]) => re.test(norm(m[1])));
+    if (rot) { ult = rot[0]; const v = m[2].trim(); if (v && !(ult in r)) r[ult] = v; continue; }
+    if (ult && !(ult in r)) { r[ult] = l; if (ult !== 'serv') ult = null; continue; }
+    if (ult === 'serv') { r.serv += '\n' + l; continue; }
+    ult = null; soltas.push(l);
+  }
+  const resto = soltas.join('\n');
+  const pl = (r.placa || '').match(OS_PLACA_RE) || resto.match(OS_PLACA_RE) || (r.veiculo || '').match(OS_PLACA_RE);
+  if (pl) { if (r.veiculo) r.veiculo = r.veiculo.replace(pl[0], ''); r.placa = osPlaca(pl[0]); } else if (r.placa) r.placa = osPlaca(r.placa).slice(0, 7);
+  if (!r.tel) { const t = resto.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\s?\d{4}[\s-]?\d{4}\b/); if (t && !cpfOk(docLimpo(t[0]))) r.tel = t[0].trim(); }
+  if (r.doc) { r.doc = docLimpo(r.doc); if (!docOk(r.doc)) r.docRuim = true; }
+  if (r.km) { const mil = /^\s*(\d{1,3})\s*mil\b/i.exec(r.km), k = mil ? mil[1] + '000' : r.km.replace(/\D/g, ''); r.km = k ? Number(k).toLocaleString('pt-BR') : ''; }
+  if (r.veiculo) { const a = r.veiculo.match(/\b((?:19|20)\d{2}(?:\/(?:(?:19|20)?\d{2}))?)\b/); if (a) { if (!r.ano) r.ano = a[1]; r.veiculo = r.veiculo.replace(a[0], ''); } r.veiculo = r.veiculo.replace(/\bano\b/i, '').replace(/[\s,;/\-–|]+$/, '').replace(/^[\s,;/\-–|]+/, '').replace(/\s{2,}/g, ' '); }
+  // serviço conhecido vira item da lista; o que for descrição de problema vai para o relato
+  r.servicos = []; const rel = [];
+  for (const p of (r.serv || '').split(/[\n,;+]|\s+e\s+(?=troca|alinha|balance|revis|fre|suspen)/i).map(x => x.trim()).filter(Boolean)) {
+    const n = norm(p), q = OS_RAPIDOS.find(x => n === norm(x)) || servicosAtivos().find(x => norm(x.nome) === n)?.nome || (/^(fazer |trocar |troca d[eo] |o )?oleo( do motor| e filtros?)?$/.test(n) ? 'Troca de óleo' : /^alinha/.test(n) && n.length < 14 ? 'Alinhamento' : /^balance/.test(n) && n.length < 16 ? 'Balanceamento' : /^revisao( geral| completa)?$/.test(n) ? 'Revisão geral' : null);
+    if (q) r.servicos.push(q); else if (/^troca|^trocar|^instala|^conserto|^consertar/.test(n)) r.servicos.push(p.charAt(0).toUpperCase() + p.slice(1)); else rel.push(p);
+  }
+  r.relato = rel.join(', '); delete r.serv;
+  return r;
+}
+function osAplicarMsg(txt) {
+  const st = $('#os-msg-st'); if (!txt.trim()) { st.textContent = ''; return; }
+  const r = osLerMsg(txt), lidos = [];
+  const NOMES = { nome: 'nome', tel: 'telefone', doc: 'CPF', placa: 'placa', veiculo: 'modelo', ano: 'ano', km: 'km', cor: 'cor', relato: 'relato', prazo: 'entrega' };
+  S.osAuto = {}; S.osCands = []; osInfo('');
+  for (const k of Object.keys(OS_CAMPOS)) if (r[k]) { $('#' + OS_CAMPOS[k]).value = k === 'doc' ? fmtDocBR(r[k]) : r[k]; lidos.push(NOMES[k]); }
+  if (r.tel) $('#os-semtel').checked = false;
+  S.os.servicos = []; r.servicos.forEach(osAdd); renderOsPartes(); if (r.servicos.length) lidos.push('serviço');
+  const falta = [['nome', r.nome], ['telefone', r.tel], ['placa', r.placa], ['modelo', r.veiculo], ['serviço', r.servicos.length || r.relato]].filter(x => !x[1]).map(x => x[0]);
+  st.textContent = (lidos.length ? 'Li: ' + lidos.join(', ') + '. ' : 'Não reconheci nada nessa mensagem. ') + (falta.length ? 'Falta: ' + falta.join(', ') + '.' : 'Confira e escolha o mecânico.');
+}
+async function osSalvar(imprimir) {
+  const er = (m, id) => { $('#os-erro').textContent = m; if (id) $('#' + id).focus(); };
+  if (!S.podeEscrever) return er('Seu acesso é só de leitura.');
+  if (!S.temporario && !S.carregado.ordens) return er('As ordens ainda estão carregando. Espere um instante e tente de novo.');
+  if ($('#os-serv').value.trim()) { osAdd($('#os-serv').value); $('#os-serv').value = ''; }
+  const v = {}; for (const [k, id] of Object.entries(OS_CAMPOS)) v[k] = $('#' + id).value.trim();
+  v.placa = osPlaca(v.placa); v.doc = docLimpo(v.doc);
+  if (!v.nome) return er('Informe o nome do cliente.', 'os-nome');
+  if (v.placa && !/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(v.placa)) return er('Confira a placa: 3 letras e 4 caracteres (ex.: ABC1D23).', 'os-placa');
+  if (!v.tel && !$('#os-semtel').checked) return er('Peça o telefone: sem ele a loja não consegue chamar o cliente de volta. Se ele não quis dar, marque a caixinha.', 'os-tel');
+  if (v.tel && !rtWhats(v.tel)) return er('Confira o telefone: DDD e número (ex.: 33 99999-9999).', 'os-tel');
+  if (!v.veiculo) return er('Informe o modelo do carro.', 'os-veic');
+  if (v.doc && !docOk(v.doc)) return er('O CPF ou CNPJ não confere. Corrija ou deixe vazio.', 'os-doc');
+  if (!S.os.servicos.length) { if (!v.relato) return er('Marque o serviço ou escreva o que o cliente relatou.', 'os-serv'); S.os.servicos.push(osServico('Diagnóstico')); }
+  if (!S.os.resp) return er('Escolha o mecânico responsável: é ele que diz em qual pasta a folha vai.');
+  $('#os-erro').textContent = '';
+  const ant = S.os.id ? S.ordens.get(S.os.id) : null, id = S.os.id || rid(12), agora = Date.now();
+  const o = { ...(ant || { num: Math.max(0, ...[...S.ordens.values()].map(x => Number(x.num) || 0)) + 1, data: hoje(), criadoEm: agora, status: 'fila', por: S.uid || null }), ...v, servicos: S.os.servicos.map(x => ({ ...x })), resp: S.os.resp, ajuda: [...S.os.ajuda], atualizadoEm: agora };
+  S.ordens.set(id, o);
+  const gravou = fila('ordens/' + id, 'set', () => S.ordens.get(id));
+  if (v.doc) salvarCliente({ doc: v.doc, nome: v.nome, tel: v.tel, placa: v.placa });
+  osNova(); render(); toast(`Ordem nº ${osNum(o)} salva${o.resp ? ' na fila de ' + nomeInteg(o.resp) : ''}.`);
+  // a janela de impressão trava a página: espera a gravação terminar (no máximo 4 s) antes de abrir
+  if (imprimir) { await Promise.race([gravou, new Promise(r => setTimeout(r, 4000))]); osImprimir(o); }
+}
+function osAbrir(id) {
+  const o = S.ordens.get(id); if (!o) return;
+  fecharDrawer(); if (S.tab !== 'ordens') location.hash = '#ordens';
+  osNova({ ...o, id }); setTimeout(() => $('#os-form').scrollIntoView({ block: 'start' }), 60);
+}
+const osOrdem = (a, b) => (a.o.pos ?? a.o.criadoEm) - (b.o.pos ?? b.o.criadoEm);
+const osAbertas = () => [...S.ordens.entries()].filter(([, o]) => o.status === 'fila').map(([id, o]) => ({ id, o })).sort(osOrdem);
+function osFrente(id) { const o = S.ordens.get(id), l = osAbertas().filter(x => (x.o.resp || '') === (o?.resp || '')); if (!o || l[0]?.id === id) return; osMudar(id, { pos: (l[0].o.pos ?? l[0].o.criadoEm) - 1 }); render(); }
+function osPronto(id) {
+  const o = S.ordens.get(id); if (!o || o.status !== 'fila') return;
+  if (!S.podeEscrever) { toast('Seu acesso é só de leitura.', true); return; }
+  osMudar(id, { status: 'pronto', prontoEm: Date.now() });
+  const ids = new Set(), outros = [];
+  for (const s of o.servicos) { const pr = rtServDe(s.nome); if (pr.length) pr.forEach(x => ids.add(x.id)); else outros.push({ nome: s.nome, sid: s.sid, meses: 0 }); }
+  gravarServCliente({ nome: o.nome, tel: o.tel || '', veiculo: o.veiculo || '', placa: o.placa || '', obs: [`Ordem nº ${osNum(o)}`, o.km ? 'km ' + o.km : ''].filter(Boolean).join(' · '), feito: hoje(), origem: { os: id }, extra: o.resp ? { quem: o.resp } : {} }, [...ids], outros);
+  const voltas = rtCfg().servicos.filter(s => ids.has(s.id)).map(s => `${s.nome.toLowerCase()} em ${rtPrazoTxt(s.meses)}`);
+  toast(`${o.nome}: pronto.${voltas.length ? ' Lembrete de retorno: ' + voltas.join(', ') + '.' : ''} Lance o pagamento no Registrar.`); render();
+}
+// clicou em Pronto sem querer: volta para a fila e desfaz o que entrou no histórico do cliente
+function osReabrir(id) {
+  const tira = [...S.retornos.entries()].filter(([, r]) => r.origem?.os === id).map(([rid]) => rid);
+  for (const [oid, r] of [...S.retornos]) if (r.voltouPor && tira.includes(r.voltouPor)) rtMudar(oid, { status: 'aberto', voltouEm: null, voltouPor: null });
+  for (const r of tira) { S.retornos.delete(r); fila('retornos/' + r, 'delete', () => null); }
+  osMudar(id, { status: 'fila', prontoEm: null }); toast('Voltou para a fila.'); render();
+}
+VIEWS.ordens = () => {
+  if (!S.os) osNova();
+  const ops = (id, h) => { const el = $('#' + id); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } };
+  ops('os-nomes', [...new Set(osConhecidos().map(x => x.nome))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(n => `<option value="${esc(n)}">`).join(''));
+  ops('os-servs', servicosAtivos().map(x => `<option value="${esc(x.nome)}">`).join(''));
+  if (!$('#os-resp').contains(document.activeElement) && !$('#os-ajuda').contains(document.activeElement)) renderOsPartes();
+  if (document.activeElement?.dataset?.osresp) return; // não fecha a lista de mecânicos que está aberta
+  const ab = osAbertas(), dis = S.podeEscrever ? '' : 'disabled', h = hoje();
+  const card = ({ id, o }, i) => `<div class="os-card" data-os="${esc(id)}"><span class="pos">${i + 1}º</span><div class="q"><button type="button" class="lk" data-acao="os-abrir" data-id="${esc(id)}"><b>${esc(o.nome)} · ${esc([o.veiculo, o.placa].filter(Boolean).join(' '))}</b></button><span>${esc(o.servicos.map(s => s.nome).join(', '))}</span><small>nº ${osNum(o)} · chegou ${o.data === h ? '' : fmtDM(o.data) + ' '}${fmtHora(o.criadoEm)}${o.prazo ? ' · entrega: ' + esc(o.prazo) : ''}${o.ajuda?.length ? ' · ajuda: ' + esc(o.ajuda.map(nomeInteg).join(', ')) : ''}</small></div>
+    <div class="os-bt"><button class="btn sm primary" type="button" data-acao="os-pronto" data-id="${esc(id)}" ${dis}>Pronto</button><button class="btn sm" type="button" data-acao="os-imprimir" data-id="${esc(id)}">${ico('print')}Imprimir</button>${i ? `<button class="btn sm" type="button" data-acao="os-frente" data-id="${esc(id)}" ${dis}>Passar na frente</button>` : ''}<select class="inp sel-quem" data-osresp="${esc(id)}" aria-label="Mecânico de ${esc(o.nome)}" ${dis}>${o.resp ? '' : '<option value="">Escolha…</option>'}${osMecs(o.resp).map(x => `<option value="${esc(x.id)}" ${x.id === o.resp ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div></div>`;
+  const por = new Map(osMecs().map(x => [x.id, []])); for (const x of ab) { const k = x.o.resp || ''; if (!por.has(k)) por.set(k, []); por.get(k).push(x); }
+  const livres = [...por].filter(([k, l]) => k && !l.length).map(([k]) => nomeInteg(k));
+  const prontas = [...S.ordens.entries()].filter(([, o]) => o.status === 'pronto' && o.prontoEm && dkey(new Date(o.prontoEm)) === h).sort((a, b) => b[1].prontoEm - a[1].prontoEm);
+  $('#os-fila').innerHTML = (ab.length ? [...por].filter(([, l]) => l.length).map(([k, l]) => `<div class="card os-mec"><div class="os-mec-h"><h3>${esc(k ? nomeInteg(k) || k : 'Sem mecânico')}</h3><span class="muted">${l.length} na fila</span></div>${l.map(card).join('')}</div>`).join('') + (livres.length ? `<p class="os-info" style="margin:0">Sem serviço na fila: ${esc(livres.join(', '))}. Pode ajudar quem está cheio.</p>` : '')
+    : '<div class="card os-mec"><h3>Fila da oficina</h3><p class="muted" style="margin:0">Nenhum carro na fila. As ordens salvas aparecem aqui, separadas por mecânico, na sequência de chegada.</p></div>')
+    + (prontas.length ? `<div class="card os-mec"><div class="os-mec-h"><h3>Prontos hoje</h3><span class="muted">${prontas.length}</span></div>${prontas.map(([id, o]) => `<div class="os-card"><span class="pos"></span><div class="q"><b>${esc(o.nome)} · ${esc([o.veiculo, o.placa].filter(Boolean).join(' '))}</b><small>nº ${osNum(o)} · ${esc(nomeInteg(o.resp))} · pronto às ${fmtHora(o.prontoEm)}</small></div><div class="os-bt"><button class="btn sm" type="button" data-acao="os-reabrir" data-id="${esc(id)}" ${dis}>Voltar para a fila</button></div></div>`).join('')}</div>` : '');
+};
+// a folha: sem CPF e sem preço, porque fica na parede da oficina
+function osPapelHtml(o) {
+  const b = !o; o = o || { servicos: [], ajuda: [] };
+  const nomes = o.servicos.map(s => norm(s.nome)).join('|'), rev = /revis|diagnos/.test(nomes), oleo = b || /oleo/.test(nomes);
+  const campo = (r, v, c) => `<div${c ? ` class="${c}"` : ''}><small>${r}</small><b>${esc(v || '')}</b></div>`, q = '<i class="q"></i>';
+  const chegou = b ? '____/____/______  ____:____' : `${fmtData(o.data)} ${fmtHora(o.criadoEm)}`;
+  return `<div class="cab"><div><b>PNEUS BR</b><div>Ordem de serviço</div></div><div class="n"><b>Nº ${b ? '______' : osNum(o)}</b><div>Chegada: ${chegou}</div></div></div>
+    <div class="mec"><div><small>Mecânico responsável</small><b>${esc(nomeInteg(o.resp))}</b></div><div><small>Quem ajuda</small><b>${esc((o.ajuda || []).map(nomeInteg).join(', '))}</b></div></div>
+    <div class="dados">${campo('Cliente', o.nome, 'g4')}${campo('Telefone', o.tel)}${campo('Veículo', [o.veiculo, o.ano].filter(Boolean).join(' · '), 'g4')}${campo('Placa', o.placa)}${campo('Km', o.km)}${campo('Cor', o.cor)}${campo('Entrega combinada', o.prazo)}</div>
+    <div><h4>Serviço a fazer</h4><ul class="sv">${o.servicos.map(s => `<li>${q}${esc(s.nome)}</li>`).join('')}${`<li>${q}</li>`.repeat(b ? 6 : o.servicos.length > 6 ? 1 : 2)}</ul></div>
+    ${b || o.relato ? `<div><h4>O que o cliente relatou</h4><div class="rel"${b ? ' style="min-height:4.5em"' : ''}>${esc(o.relato || '')}</div></div>` : ''}
+    ${rev ? `<div><h4>Conferir</h4><div class="chk">${OS_CHECK.map(c => `<div><span>${c}</span><span>${q} ok &nbsp; ${q} trocar</span></div>`).join('')}</div></div>` : ''}
+    <div class="cresce"><h4>Diagnóstico do mecânico</h4>${'<div class="l"></div>'.repeat(rev ? 4 : 5)}</div>
+    <div><h4>Peças usadas</h4><table><thead><tr><th>Peça</th><th style="width:12%">Qtd</th><th style="width:34%">De quem</th></tr></thead><tbody>${`<tr><td></td><td></td><td>${q} loja &nbsp;&nbsp; ${q} cliente trouxe</td></tr>`.repeat(5)}</tbody></table></div>
+    <div>Serviço a mais: o cliente autorizou? &nbsp; ${q} sim &nbsp; ${q} não &nbsp;&nbsp; Quem falou com ele: ____________________ &nbsp; Hora: ____:____</div>
+    <div class="pe"><div>Começou: ____:____ &nbsp;&nbsp; Terminou: ____:____</div><div>${oleo ? 'Próxima troca de óleo, km:' : 'Observação:'}</div><div>Quem fez:</div><div>Quem ajudou:</div></div>`;
+}
+function osImprimir(o) {
+  const el = $('#os-papel'); el.innerHTML = osPapelHtml(o); el.style.fontSize = '';
+  // uma página só: se o texto passar do tamanho da folha, diminui a letra
+  el.classList.add('medir');
+  for (let t = 13; el.scrollHeight > el.clientHeight + 1 && t > 7; t -= .5) el.style.fontSize = (t - .5) + 'px';
+  el.classList.remove('medir');
+  document.documentElement.classList.add('imprime-os');
+  window.print();
+}
 
 /* ================= drawer produto ================= */
 let drawerAberto = null;
@@ -5585,7 +5911,7 @@ function iniMostrar() {
 /* ================= eventos ================= */
 // Caixa, Faturamento, Balanço e Preços: só desenham depois da senha
 for (const tab of TELAS_SENHA) { const f = VIEWS[tab]; VIEWS[tab] = (...a) => travada(tab) ? undefined : f(...a); }
-const ROTAS = ['inicio', 'registrar', 'produtos', 'servicos', 'precificacao', 'movimentacoes', 'caixa', 'faturamento', 'balanco', 'pagar', 'receber', 'retornos', 'rotina', 'integrantes', 'nfse'];
+const ROTAS = ['inicio', 'registrar', 'ordens', 'produtos', 'servicos', 'precificacao', 'movimentacoes', 'caixa', 'faturamento', 'balanco', 'pagar', 'receber', 'retornos', 'rotina', 'integrantes', 'nfse'];
 function aplicarRota() {
   const h = (location.hash || '').replace('#', ''), ant = S.tab;
   S.tab = ROTAS.includes(h) ? h : 'inicio';
@@ -5596,6 +5922,7 @@ function aplicarRota() {
   const g = $('#btn-ajustes'); if (ehTelaConfig(S.tab)) g.setAttribute('aria-current', 'page'); else g.removeAttribute('aria-current');
   const ini = S.tab === 'inicio', mc = $('.rail .marca');
   document.body.classList.toggle('em-inicio', ini);
+  if (S.tab !== 'ordens') document.documentElement.classList.remove('imprime-os');
   if (ini) mc.setAttribute('aria-current', 'page'); else mc.removeAttribute('aria-current');
   if (ini !== (ant === 'inicio')) { S.avisoInicio = false; renderAviso(); }
   if (ini && ant !== 'inicio') iniMostrar(); else if (!ini && ant === 'inicio') iniSair();
@@ -5749,6 +6076,23 @@ function ligarUI() {
       'nd-salvar': () => salvarNovaNota(),
       'nf': () => { S.filtroNotas[a.dataset.col] = a.dataset.v; if (a.dataset.col === 'receber') S.nivelNotas = null; renderNotas(a.dataset.col); },
       'rt-novo': () => abrirNovoRetorno(),
+      'os-rap': () => { const n = a.dataset.n, i = S.os.servicos.findIndex(x => norm(x.nome) === norm(n)); if (i >= 0) { S.os.servicos.splice(i, 1); renderOsPartes(); } else osAdd(n); },
+      'os-add': () => { const el = $('#os-serv'); osAdd(el.value); el.value = ''; el.focus(); },
+      'os-del': () => { S.os.servicos.splice(Number(a.dataset.i), 1); renderOsPartes(); },
+      'os-resp': () => { const v = a.dataset.v; S.os.resp = S.os.resp === v ? null : v; S.os.ajuda = S.os.ajuda.filter(x => x !== S.os.resp); renderOsPartes(); },
+      'os-ajuda': () => { const v = a.dataset.v, l = S.os.ajuda; S.os.ajuda = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; renderOsPartes(); },
+      'os-cand': () => { const c = S.osCands?.[Number(a.dataset.i)]; if (c) osPreencher(c, true); },
+      'os-colar': () => { const d = $('#os-colar'); d.hidden = !d.hidden; $('#os-colar-bt').setAttribute('aria-expanded', String(!d.hidden)); if (!d.hidden) $('#os-msg').focus(); },
+      'os-salvar': () => osSalvar(!!a.dataset.imp),
+      'os-limpar': () => { osNova(); $('#os-nome').focus(); },
+      'os-abrir': () => osAbrir(a.dataset.id),
+      'os-imprimir': () => osImprimir(S.ordens.get(a.dataset.id)),
+      'os-branco': () => osImprimir(null),
+      'os-frente': () => osFrente(a.dataset.id),
+      'os-pronto': () => osPronto(a.dataset.id),
+      'os-reabrir': () => osReabrir(a.dataset.id),
+      'os-cancelar': () => { if (!a.dataset.confirm) { a.dataset.confirm = '1'; a.textContent = 'Clique de novo para cancelar'; return; } const id = S.os.id; osMudar(id, { status: 'cancelada' }); osNova(); toast('Ordem cancelada. Tire a folha da pasta.'); render(); },
+      'os-de-cliente': () => { const c = clientesLista().find(x => x.key === a.dataset.key); if (!c) return; fecharDrawer(); osNova(); const o = c.ords[0]?.r || {}; osPreencher({ ...o, nome: c.nome, tel: c.tel, veiculo: c.u.veiculo || o.veiculo, placa: c.u.placa || o.placa, km: '' }, true); location.hash = '#ordens'; },
       'rt-de-item': () => { const f = acharItem(a.dataset.id); if (!f) return; const svs = rtServDe(f.it.nome).map(s => s.id); abrirNovoRetorno({ servicos: svs, outros: svs.length ? [] : [{ nome: f.it.nome, sid: f.it.sid || null, meses: 0 }], feito: f.L.data || hoje(), item: f.it.id }); },
       'rt-salvar-novo': () => salvarNovoRetorno(),
       'rt-abrir': () => { if (e.target.closest('[data-acao="rt-chamar"]')) return; abrirRetorno(a.dataset.id); },
@@ -5774,7 +6118,7 @@ function ligarUI() {
       'rt-lembrar': () => { const id = a.dataset.id, r = S.retornos.get(id), m = Number($('#rt-lm')?.value) || 6; if (!r) return; rtMudar(id, { meses: m, volta: addMeses(r.feito, m), status: 'aberto', avisadoEm: null, adiadoPara: null }); toast(`Vai lembrar de chamar ${r.nome} em ${fmtData(addMeses(r.feito, m))}.`); abrirRetorno(id); render(); },
       'cl-abrir': () => abrirCliente(a.dataset.key),
       'cl-salvar': () => clSalvar(a.dataset.key),
-      'cl-servico': () => { const c = clientesLista().find(x => x.key === a.dataset.key); if (!c) return; const u = c.recs[0].r; abrirNovoRetorno({ nome: c.nome, tel: c.tel, veiculo: u.veiculo, placa: u.placa }); },
+      'cl-servico': () => { const c = clientesLista().find(x => x.key === a.dataset.key); if (!c) return; const u = c.u; abrirNovoRetorno({ nome: c.nome, tel: c.tel, veiculo: u.veiculo, placa: u.placa }); },
       'cl-whats': () => { const c = clientesLista().find(x => x.key === a.dataset.key), n = c && rtWhats(c.tel); if (n) window.open(`https://wa.me/${n}`, '_blank', 'noopener'); },
       'pag-novo': () => abrirPagNovo(a.dataset.tipo, a.dataset.colab),
       'pag-salvar': () => salvarPagNovo(a.dataset.tipo),
@@ -5923,6 +6267,8 @@ function ligarUI() {
     const tg = e.target, ds = tg.dataset || {};
     if (tg.id === 'vinc-q') renderVinc(tg.value);
     if (tg.id === 'rt-q') VIEWS.retornos();
+    if (tg.id === 'os-nome' || tg.id === 'os-placa') osCompletar(tg.id === 'os-placa');
+    if (tg.id === 'os-msg') osAplicarMsg(tg.value);
     if (tg.id === 'pg-valor' || tg.id === 'pg-data') pgInfo();
     if (tg.id === 'rt-nome') rtCompletar();
     if (tg.id === 'rt-feito' && tg.value) { const c = rtCfg(); $$('[data-rtvolta]').forEach(el => { const sv = c.servicos.find(x => x.id === el.dataset.rtvolta); if (sv) el.textContent = fmtData(addMeses(tg.value, sv.meses)); }); }
@@ -5964,6 +6310,7 @@ function ligarUI() {
   document.addEventListener('change', e => {
     const tg = e.target;
     if (tg.dataset?.rapI != null) { mudarRap(Number(tg.dataset.rapI), tg.dataset.rapF, tg.value); return; }
+    if (tg.dataset?.osresp) { osMudar(tg.dataset.osresp, { resp: tg.value || null }); toast(tg.value ? 'Passou para ' + nomeInteg(tg.value) + '. Mude a folha de pasta.' : 'Sem mecânico.'); render(); return; }
     if (tg.dataset?.rtom != null) { const o = S.rtOutros[Number(tg.dataset.rtom)]; if (o) o.meses = Number(tg.value) || 0; return; }
     if (['pg-quem', 'pg-semana', 'pg-data'].includes(tg.id)) { pgInfo(); return; }
     if (tg.dataset?.rtc === 'ativo' && S.rtDraft) { const sv = S.rtDraft.servicos[Number(tg.dataset.i)]; if (sv) sv.ativo = tg.checked; return; }
@@ -5980,6 +6327,7 @@ function ligarUI() {
   document.addEventListener('keydown', e => {
     const id = e.target.id;
     if (id === 'd-novo-cod' && e.key === 'Enter') { e.preventDefault(); addCodDrawer(); }
+    if (id === 'os-serv' && e.key === 'Enter') { e.preventDefault(); osAdd(e.target.value); e.target.value = ''; }
     if (id === 'rt-outro' && e.key === 'Enter') { e.preventDefault(); rtOutroAdd(); }
     if (id === 'pg-valor' && e.key === 'Enter') { e.preventDefault(); $('[data-acao="pag-salvar"]')?.click(); }
     if (id === 'vinc-q' && e.key === 'Enter') { e.preventDefault(); $('#vinc-res button')?.click(); }
@@ -6047,7 +6395,7 @@ function assinarLeve(colecao, alvo) {
   S.db.collection(colecao).onSnapshot(snap => {
     const m = new Map(); for (const d of snap.docs) m.set(d.id, d.data());
     for (const [path, q] of filas) if (path.startsWith(colecao + '/') && q.running) { const id = path.slice(colecao.length + 1); const atual = S[alvo].get(id); if (atual) m.set(id, atual); else m.delete(id); }
-    S[alvo] = m; agendarRender();
+    S[alvo] = m; S.carregado[alvo] = true; agendarRender();
   }, erroAssinatura);
 }
 let unsubCaixa = null, diaCaixa = null;
@@ -6096,6 +6444,7 @@ function assinar() {
   assinarLeve('notasfiscais', 'nfs');
   assinarLeve('clientes', 'clientes');
   assinarLeve('retornos', 'retornos');
+  assinarLeve('ordens', 'ordens');
   assinarLeve('pagamentos', 'pagamentos');
   S.db.doc('config/retornos').onSnapshot(d => { if (pendente('config/retornos')) return; S.rtConfigDoc = d.exists ? d.data() : null; agendarRender(); }, erroAssinatura);
   S.db.collection('rotina').onSnapshot(snap => {
@@ -6120,7 +6469,7 @@ async function iniciar() {
   assinar(); render();
   verificarPlanilhaAuto();
 }
-if (window.__pbrTeste && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__pbrTeste({ S, interpretar, lerTextoPlanilha, lerXlsx, carregarScript, XLSX_URL, lerCodigoDoc, gerarParcelas, totais, itensPeriodo, taxas, cpfOk, cnpjOk, fmtDocBR, textoNf, notaDoForm, quemDe, render, abrirNota, acharNotaPorCodigo, soCaixa, caixaParado, descontoDoFornecedor, lerRapido, lugarDe, INI });
+if (window.__pbrTeste && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__pbrTeste({ S, interpretar, lerTextoPlanilha, lerXlsx, carregarScript, XLSX_URL, lerCodigoDoc, gerarParcelas, totais, itensPeriodo, taxas, cpfOk, cnpjOk, fmtDocBR, textoNf, notaDoForm, quemDe, render, abrirNota, acharNotaPorCodigo, soCaixa, caixaParado, descontoDoFornecedor, lerRapido, lugarDe, INI, osLerMsg });
 iniciar();
 })();
 </script>
