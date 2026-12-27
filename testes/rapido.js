@@ -8,7 +8,7 @@ const dia = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.to
 const HOJE = dia(0), ONTEM = dia(-1);
 const sv = (id, nome, preco, cod) => ['servicos/' + id, { path: 'servicos/' + id, colecao: 'servicos', doc_id: id, data: { nome, preco, cod, ativo: true } }];
 const migr = Object.fromEntries([
-  ['config/geral', { path: 'config/geral', colecao: 'config', doc_id: 'geral', data: { loja: 'PneusBR', markup: 1.43, markupModo: 'planilha', arredondar: 'centavo', margem: 30, markupCat: {}, variaveis: [], taxaDebito: 2, taxaCredito: 4 } }],
+  ['config/geral', { path: 'config/geral', colecao: 'config', doc_id: 'geral', data: { loja: 'PneusBR', markup: 1.43, markupModo: 'planilha', arredondar: 'centavo', margem: 30, markupCat: {}, variaveis: [], taxaDebito: 2, taxaCredito: 4, fechamento: { fixoBloco: 300, fixoLoja: 250 } } }],
   sv('s1', 'Alinhamento P', 80, 'S05'), sv('s2', 'Balanceamento (2)', 50, 'S03'), sv('s3', 'Alinhamento e balanceamento', 150, 'S06'), sv('s4', 'Troca de óleo', 40, 'S07')
 ]);
 const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
@@ -30,6 +30,9 @@ const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
   await A.evaluate(() => { location.hash = '#registrar'; }); await A.waitForFunction(() => window.__api && window.__api.S.servicos.size >= 4, null, { timeout: 30000 }).catch(() => { }); await A.waitForTimeout(800);
   const itens = () => A.evaluate(() => { const l = []; for (const L of window.__api.S.ledgers.values()) for (const x of L.itens || []) l.push({ d: L.data, k: x.k, nome: x.nome, sid: x.sid || null, total: x.total, caixa: x.caixa, pg: x.pg, parc: x.parc || null, quem: x.quem || null, conta: x.conta || null, cu: x.cu ?? null, origem: x.origem || null }); return l; });
 
+  // 0) vistoria 27/12: abre no Registrar, botão Lançar no topo, telas sem uso fora do menu
+  out.c.vist = await A.evaluate(() => ({ hash: location.hash, lancar: !!document.querySelector('#topo-lancar') && !document.querySelector('#topo-lancar').closest('[hidden]'), prod: document.querySelector('.rail a[data-tab="produtos"]').hidden, caixa: !document.querySelector('.rail a[data-tab="caixa"]').hidden }));
+  ok(out.c.vist.hash === '#registrar' && out.c.vist.lancar && out.c.vist.prod && out.c.vist.caixa, 'abre no Registrar, com Lançar no topo, Caixa no menu e Produtos escondido', out);
   // 1) leitor das mensagens reais do grupo
   out.c.ler = await A.evaluate(() => window.__api.lerRapido([
     'Alinha 80 cred fabio',
@@ -41,10 +44,12 @@ const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
     'pastilha 350 c220 cred lucas',
     '4 pneus 195/65R15 1660 custo 1137,45 parc 3x',
     'alinh 70 din na brenda',
-    '[18/12/2026 09:12] Bernardo: oleo 40 pix bernardo'
+    '[18/12/2026 09:12] Bernardo: oleo 40 pix bernardo',
+    'sangria 50 din'
   ].join('\n')).map(r => ({ tipo: r.tipo, sid: r.sid, nome: r.nome, valor: r.valor, custo: r.custo, pg: r.pg, parc: r.parc, lugar: r.lugar, quem: r.quem })));
   const L = out.c.ler;
-  ok(L.length === 10, '10 linhas lidas', out);
+  ok(L.length === 11, '11 linhas lidas', out);
+  ok(L[10].tipo === 'desp' && L[10].valor === 50 && L[10].pg === 'dinheiro', 'sangria vira saída de dinheiro', out);
   ok(L[0].sid === 's1' && L[0].valor === 80 && L[0].pg === 'credito' && L[0].quem === 'fabio', 'alinha 80 cred fabio', out);
   ok(L[1].sid === 's3' && L[1].valor === 150 && L[1].pg === 'pix' && L[1].lugar === 'brenda' && !L[1].quem, 'Pix Brenda é onde caiu, não quem fez', out);
   ok(L[2].pg === 'debito' && L[2].quem === 'fabio' && L[2].valor === 80, 'deb com vírgula e mão de obra', out);
@@ -121,6 +126,12 @@ const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
   ok(out.c.lugar.length >= 4 && /Brenda/.test(out.c.lugar[0]), 'Caixa mostra o quadro por lugar', out);
   await A.screenshot({ path: path.join(SP, 'teste/rap2-caixa.png'), fullPage: true });
 
+  // 4b) Balanço: fechamento da semana
+  await A.evaluate(() => { location.hash = '#balanco'; }); await A.waitForTimeout(500);
+  out.c.fech = await A.evaluate(() => document.querySelector('#b-fech')?.innerText.replace(/\s+/g, ' ') || '');
+  ok(/Bloco do Cláudio/.test(out.c.fech) && /Lucro de peças/.test(out.c.fech) && /onde caiu/i.test(out.c.fech), 'Balanço mostra o fechamento da semana', out);
+  await A.screenshot({ path: path.join(SP, 'teste/rap4-fech.png'), fullPage: true });
+
   // 5) celular 390px sem rolagem lateral, nos dois temas
   await A.setViewportSize({ width: 390, height: 844 });
   await A.evaluate(() => { location.hash = '#registrar'; }); await A.waitForTimeout(300);
@@ -132,6 +143,10 @@ const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
     ok(out.c['larg-' + tema].doc <= 390 && out.c['larg-' + tema].pn <= 1, 'sem rolagem lateral no celular (' + tema + ')', out);
     await A.screenshot({ path: path.join(SP, `teste/rap3-celular-${tema}.png`) });
   }
+  await A.click('.pn-h [data-acao="fechar-drawer"]'); await A.evaluate(() => { location.hash = '#balanco'; }); await A.waitForTimeout(500);
+  out.c.fechCel = await A.evaluate(() => document.documentElement.scrollWidth);
+  ok(out.c.fechCel <= 390, 'fechamento sem rolagem lateral no celular', out);
+  await A.screenshot({ path: path.join(SP, 'teste/rap5-fech-celular.png'), fullPage: true });
   ok(!out.errors.length, 'sem erros no console', out);
   console.log(JSON.stringify(out, null, 1));
   await b.close(); srv.kill();

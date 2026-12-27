@@ -801,6 +801,18 @@ body.tem-aviso .topo .status{margin-right:52px}
 .rap-feitos li.ult{background:color-mix(in srgb,var(--red) 10%,transparent);border-radius:8px;padding-left:6px;padding-right:6px}
 .rap-feitos li.est{opacity:.5;text-decoration:line-through}
 .rap-mic[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
+.grid2.fech-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:800px){.grid2.fech-grid{grid-template-columns:1fr}}
+.fech td .sub{display:block;font-size:12px;opacity:.7}
+.fech tr.tot td{border-top:1px solid var(--line)}
+.fech-lugar .inp{padding:4px 6px}
+.fech-lugar th,.fech-lugar td{padding-left:4px;padding-right:4px}
+.red-txt{color:var(--red)}
+.fech-alertas{font-size:13px;margin:10px 0;padding-left:18px}
+.mais-telas{margin:0 0 8px;padding-left:18px;font-size:14px}
+#topo-lancar{margin-right:6px}
+.semana-nav{flex-wrap:wrap;max-width:100%}
+@media print{body.imprime-fech *{visibility:hidden}body.imprime-fech #b-fech,body.imprime-fech #b-fech *{visibility:visible}body.imprime-fech #b-fech{position:absolute;inset:0;border:0}body.imprime-fech #b-fech .toolbar,body.imprime-fech #b-fech input{display:none}}
 </style>
 <script>try{var t=JSON.parse(localStorage.getItem('pbr.tema'));if(t==='claro'||t==='escuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
 
@@ -857,6 +869,7 @@ body.tem-aviso .topo .status{margin-right:52px}
   <a href="#produtos" data-tab="produtos" data-tip="Produtos e estoque" aria-label="Produtos e estoque"><svg class="i"><use href="#ic-box"/></svg></a>
   <a href="#servicos" data-tab="servicos" data-tip="Serviços" aria-label="Serviços"><svg class="i"><use href="#ic-wrench"/></svg></a>
   <a href="#movimentacoes" data-tab="movimentacoes" data-tip="Movimentações" aria-label="Movimentações"><svg class="i"><use href="#ic-swap"/></svg></a>
+  <a href="#caixa" data-tab="caixa" data-tip="Caixa (pede senha)" aria-label="Caixa"><svg class="i"><use href="#ic-cash"/></svg></a>
   <hr>
   <a href="#pagar" data-tab="pagar" data-tip="Notas a pagar" aria-label="Notas a pagar"><svg class="i"><use href="#ic-docout"/></svg><span class="badge" id="badge-pagar" hidden></span></a>
   <a href="#receber" data-tab="receber" data-tip="Notas a receber" aria-label="Notas a receber"><svg class="i"><use href="#ic-docin"/></svg><span class="badge" id="badge-receber" hidden></span></a>
@@ -880,6 +893,7 @@ body.tem-aviso .topo .status{margin-right:52px}
   <div class="topo">
     <div class="marca-txt"><b>Pneus<span>BR</span></b><small id="loja-nome"></small></div>
     <div class="status">
+      <button class="btn primary sm" type="button" data-acao="rap-abrir" id="topo-lancar" title="Lançar rápido: colar ou falar as mensagens do grupo"><svg class="i"><use href="#ic-chat"/></svg>Lançar</button>
       <button class="st" id="st-plan" type="button" title="Planilha de precificação"><svg class="i" style="width:14px;height:14px"><use href="#ic-sheet"/></svg><span class="txt" id="st-plan-txt">Planilha</span></button>
       <span class="st" id="st-sync"><span class="dot" id="st-dot"></span><span class="txt" id="st-sync-txt">Conectando…</span></span>
     </div>
@@ -1067,6 +1081,7 @@ body.tem-aviso .topo .status{margin-right:52px}
     <div id="b-parado"></div>
     <div class="kpis mb" id="b-kpis"></div>
     <div class="destaques" id="b-dest"></div>
+    <div class="card bloco mb" id="b-fech"></div>
     <div class="card bloco mb" id="b-quem"></div>
     <div class="grid3">
       <div class="card bloco" id="b-saiu"></div>
@@ -1247,13 +1262,16 @@ const parcOk = n => PARCELAS.includes(Number(n)) ? Number(n) : 3;
 const FORMAS_CAIXA = [...PAGAMENTOS, ['parcelado', 'Parcelado'], ['banco', 'Banco / boleto']];
 const PG_NOME = { ...Object.fromEntries(FORMAS_CAIXA), prazo: 'A prazo' };
 const pgNome = it => it && it.pg === 'parcelado' && it.parc ? `Parcelado ${it.parc}x` : (PG_NOME[it?.pg] || '');
-// onde o dinheiro caiu (pedido do dono, 21/12/2026). Só três pessoas recebem de cliente: a Brenda (conta dela, débito e a
-// maquininha de crédito dos 3 CNPJs), o Bernardo (conta dele) e o caixa físico (espécie, que às vezes vai para a Brenda ou o José).
+// onde o dinheiro caiu (pedido do dono, 21/12/2026): em qual conta, maquininha ou caixa físico o dinheiro entrou.
 // Fica no item em `conta` = lugar-forma (ex.: brenda-cred), o mesmo formato dos lançamentos que o Claude fez pela conversa.
 const LUGARES = [['brenda', 'Brenda'], ['bernardo', 'Bernardo'], ['caixa', 'Caixa físico'], ['jose', 'José']];
+// [vistoria 27/12/2026, item 8] nomes que o Claude usou na conversa: especie = caixa físico; pix-direto-fornecedor e
+// pix-<loja> = o cliente pagou direto ao fornecedor (o dinheiro não passou por nenhum lugar da loja)
+const LUGAR_EXTRA = { direto: 'Direto ao fornecedor' };
 const LUGAR_NOME = Object.fromEntries(LUGARES);
 const PG_CURTO = { dinheiro: 'din', pix: 'pix', debito: 'deb', credito: 'cred', parcelado: 'cred', banco: 'banco', prazo: 'prazo' };
-const lugarDe = it => { const c = String(it?.conta || '').split('-')[0]; return LUGAR_NOME[c] ? c : null; };
+const lugarDe = it => { const k = String(it?.conta || ''), c = k.split('-')[0]; if (LUGAR_NOME[c]) return c; if (c === 'especie') return 'caixa'; if (c === 'pix' && k.length > 4) return 'direto'; return null; };
+const lugarNome = l => LUGAR_NOME[l] || LUGAR_EXTRA[l] || '';
 function lugarPadrao(pg) {
   if (pg === 'debito' || pg === 'credito' || pg === 'parcelado') return 'brenda';
   if (pg === 'dinheiro') return 'caixa';
@@ -1276,6 +1294,13 @@ const TELAS_CONFIG = [
   ['integrantes', 'users', 'Colaboradores', 'Pagamentos, vales, retiradas e quem fez o quê no mês']
 ];
 const ehTelaConfig = tab => TELAS_CONFIG.some(t => t[0] === tab);
+// [vistoria 27/12/2026, itens 4 e 5] telas sem uso desde que o caixa começou (18/12) saem do menu e dos ícones,
+// mas continuam abrindo pelo endereço e pela lista "Mais telas" em Configurações. Nada é apagado.
+// Para voltar uma tela, tire o nome dela desta lista (ou marque "Mostrar todas as telas" em Configurações).
+const TELAS_OCULTAS = ['produtos', 'servicos', 'movimentacoes', 'retornos', 'rotina', 'nfse'];
+const TELAS_NOMES = { produtos: 'Produtos e estoque', servicos: 'Serviços (cadastro)', movimentacoes: 'Movimentações', retornos: 'Clientes e retornos', rotina: 'Rotina da empresa', nfse: 'Gerar nota fiscal (NFS-e)' };
+const telaOculta = tab => TELAS_OCULTAS.includes(tab) && !ls.get('todasTelas', false);
+function aplicarOcultas() { $$('.rail a[data-tab]').forEach(a => { a.hidden = telaOculta(a.dataset.tab); }); }
 const TELAS_SENHA = ['caixa', 'faturamento', 'balanco', 'precificacao'];
 const TELAS_REVELA = [...TELAS_SENHA, 'integrantes']; // com a senha, mostram os números normais
 // colaboradores (lista do dono, 10/11/2026). Quem tem CNPJ emite nota pelo próprio CNPJ; Brito é sócio: recebe
@@ -1678,7 +1703,10 @@ function meuLedger(data) {
   return L;
 }
 function salvarLedger(L) { fila('lancamentos/' + L.id, 'set', () => ({ data: L.data, sessao: L.sessao, criadoEm: L.criadoEm, itens: L.itens })); }
-function addItem(item, data) { const L = meuLedger(data || hoje()); L.itens.push(item); salvarLedger(L); return L; }
+function addItem(item, data) {
+  // [vistoria 27/12/2026, item 8] pagamento de nota, vale e lançamento manual também ganham o lugar pela forma
+  if (item.k === 'caixa' && !item.conta && item.pg && typeof marcarConta === 'function') marcarConta(item);
+  const L = meuLedger(data || hoje()); L.itens.push(item); salvarLedger(L); return L; }
 function acharItem(id) { for (const L of [...S.ledgers.values(), ...S.extras.values()]) for (const it of (L.itens || [])) if (it.id === id) return { L, it }; return null; }
 function estornados() { const s = new Set(); for (const L of [...S.ledgers.values(), ...S.extras.values()]) for (const it of (L.itens || [])) if (it.k === 'estorno') s.add(it.ref); return s; }
 function itensPeriodo(de, ate) {
@@ -1836,7 +1864,10 @@ function lerLinhaRapida(orig) {
   const palavras = resto.map(t => norm(t).replace(/[^a-z0-9]/g, '')).filter(w => w && !RAP_ENCHE.has(w));
   r.nome = resto.join(' ').replace(/\s+([.,])/g, '$1').replace(/^[\s.,-]+|[\s.,-]+$/g, '');
   const s = rapServico(palavras);
-  if (s) { r.tipo = 'serv'; r.sid = s.id; r.nome = s.nome; }
+  // [vistoria 27/12/2026, item 7] saída de dinheiro: sangria, vale, pagamento, despesa
+  const saida = palavras.find(w => /^(sangria|saida|despesa|paguei|pagou|pagamento|pagar|retirada|retirou|vale|gasto|gastei)$/.test(w));
+  if (saida) { r.tipo = 'desp'; r.cat = /sangria|retir/.test(saida) ? 'Retirada (sangria)' : saida === 'vale' ? 'Salários' : /fornecedor|nota|boleto/.test(palavras.join(' ')) ? 'Fornecedor' : 'Outras despesas'; r.quem = null; }
+  else if (s) { r.tipo = 'serv'; r.sid = s.id; r.nome = s.nome; }
   else if (r.custo != null) r.tipo = 'peca';
   if (r.nome) r.nome = r.nome.charAt(0).toUpperCase() + r.nome.slice(1);
   if (r.pg === 'parcelado' && !r.parc) r.parc = 3;
@@ -1850,6 +1881,7 @@ function faltasRap(r) {
   if (!(r.valor > 0)) e.push('falta o valor');
   if (!r.pg) e.push('falta a forma de pagamento');
   if (!r.nome && !r.sid) e.push('falta o que foi');
+  if (r.tipo === 'desp') av.push('sai do caixa: ' + (r.cat || 'Outras despesas'));
   if (r.tipo === 'serv' && !r.quem) av.push('sem quem fez (dá para ligar depois em Colaboradores)');
   if (r.tipo === 'peca' && !(r.custo > 0)) av.push('sem custo: o lucro desta peça fica de fora');
   return { e, av };
@@ -1897,7 +1929,7 @@ function renderRapLista() {
     const f = (rot, campo, falta, larga) => `<label class="f${larga ? ' larga' : ''}${falta ? ' falta' : ''}">${rot}${campo}</label>`;
     const fi = (k) => `data-rap-i="${i}" data-rap-f="${k}"`;
     return `<div class="rap-l${e.length ? ' erro' : ''}"><div class="orig">${esc(r.orig)}</div><div class="rap-campos">
-      ${f('Tipo', `<select class="inp" ${fi('tipo')}>${opt([['', 'escolha…'], ['serv', 'Serviço'], ['peca', 'Peça']], r.tipo)}</select>`, !r.tipo)}
+      ${f('Tipo', `<select class="inp" ${fi('tipo')}>${opt([['', 'escolha…'], ['serv', 'Serviço'], ['peca', 'Peça'], ['desp', 'Saída de dinheiro']], r.tipo)}</select>`, !r.tipo)}
       ${r.tipo === 'serv' ? f('Serviço', `<select class="inp" ${fi('sid')}>${opt([['', 'outro: ' + (r.sid ? '' : r.nome || '')], ...servs.map(s => [s.id, s.nome])], r.sid)}</select>`, false, true) : ''}
       ${r.tipo !== 'serv' || !r.sid ? f('O que foi', `<input class="inp" ${fi('nome')} value="${esc(r.nome)}">`, !r.nome, true) : ''}
       ${f('Valor (R$)', `<input class="inp num" inputmode="decimal" ${fi('valor')} value="${r.valor != null ? esc(fmtIn(r.valor)) : ''}">`, !(r.valor > 0))}
@@ -1905,7 +1937,7 @@ function renderRapLista() {
       ${f('Forma', `<select class="inp" ${fi('pg')}>${opt([['', 'escolha…'], ...PAGAMENTOS, ['parcelado', 'Parcelado']], r.pg)}</select>`, !r.pg)}
       ${r.pg === 'parcelado' ? f('Vezes', `<select class="inp" ${fi('parc')}>${opt(PARCELAS.map(n => [String(n), n + 'x']), String(r.parc || 3))}</select>`) : ''}
       ${f('Onde caiu', `<select class="inp" ${fi('lugar')}>${opt([['', '—'], ...LUGARES], lg)}</select>`)}
-      ${f('Quem fez', `<select class="inp" ${fi('quem')}>${opt([['', 'ninguém marcado'], ...quems.map(x => [x.id, x.nome])], r.quem)}</select>`)}
+      ${r.tipo === 'desp' ? '' : f('Quem fez', `<select class="inp" ${fi('quem')}>${opt([['', 'ninguém marcado'], ...quems.map(x => [x.id, x.nome])], r.quem)}</select>`)}
     </div><div class="rap-msg">${e.map(x => `<span class="e">${esc(x)}</span>`).join(' · ')}${e.length && av.length ? ' · ' : ''}${av.map(x => `<span class="muted">${esc(x)}</span>`).join(' · ')}</div>
     <div style="text-align:right">${r.dup ? `<button class="btn sm ghost" type="button" data-acao="rap-forcar" data-i="${i}">Lançar de novo mesmo assim</button>` : ''}<button class="btn sm ghost" type="button" data-acao="rap-tirar" data-i="${i}">Tirar esta linha</button></div></div>`;
   }).join('');
@@ -1920,15 +1952,15 @@ function msgsLancadas(d) { const m = new Map(); for (const it of itensPeriodo(d,
 function renderRapFeitos() {
   const box = $('#rap-feitos'); if (!box || !S.rap) return;
   const d = S.rap.data || hoje();
-  const its = itensPeriodo(d, d).filter(it => it.k === 'serv' || (it.k === 'mov' && it.tipo === 'saida' && it.motivo === 'venda') || (it.k === 'caixa' && it.tipo === 'receita')).sort((a, b) => a.t - b.t);
-  const vale = its.filter(it => !it._est), tot = r2(vale.reduce((s, it) => s + (Number(it.total ?? it.valor) || 0), 0));
+  const its = itensPeriodo(d, d).filter(it => it.k === 'serv' || (it.k === 'mov' && it.tipo === 'saida' && it.motivo === 'venda') || it.k === 'caixa').sort((a, b) => a.t - b.t);
+  const vale = its.filter(it => !it._est), tot = r2(vale.reduce((s, it) => s + (it.k === 'caixa' && it.tipo === 'despesa' ? -1 : 1) * (Number(it.total ?? it.valor) || 0), 0));
   const tit = `<h3 class="rap-tit">Já lançado ${d === hoje() ? 'hoje' : 'em ' + esc(fmtData(d))} <span class="muted">(${vale.length} · ${moneyV(tot)})</span></h3>`;
   if (!its.length) { box.innerHTML = tit + `<p class="muted" style="font-size:13px">Nada lançado ${d === hoje() ? 'hoje' : 'neste dia'} ainda.</p>`; return; }
   const ult = vale.length ? vale[vale.length - 1].id : null;
   box.innerHTML = tit + `<ol class="rap-feitos">${its.map(it => {
     const lg = lugarDe(it), q = quemDe(it), msg = msgDe(it);
-    const info = [pgNome(it), lg ? LUGAR_NOME[lg] : '', q ? nomeInteg(q) : '', it.k === 'mov' && it.cu > 0 ? 'custo ' + moneyV(r2(it.cu * it.qtd)) : ''].filter(Boolean).join(' · ');
-    return `<li class="${it._est ? 'est' : ''}${it.id === ult ? ' ult' : ''}"><span class="mono h">${esc(fmtHora(it.t))}</span><span class="n"><b>${esc(it.k === 'caixa' ? it.desc : it.nome)}</b>${msg ? `<span class="msg mono">“${esc(msg)}”</span>` : ''}<span class="sub">${it.id === ult ? 'último lançado · ' : ''}${esc(info)}${it._est ? ' · desfeito' : ''}</span></span><span class="num v">${moneyV(Number(it.total ?? it.valor) || 0)}</span>${it._est || !S.podeEscrever ? '' : `<button class="btn sm ghost" type="button" data-acao="desfazer" data-id="${esc(it.id)}" title="Desfazer este lançamento">${ico('undo')}</button>`}</li>`;
+    const info = [pgNome(it), lg ? lugarNome(lg) : '', q ? nomeInteg(q) : '', it.k === 'mov' && it.cu > 0 ? 'custo ' + moneyV(r2(it.cu * it.qtd)) : ''].filter(Boolean).join(' · ');
+    return `<li class="${it._est ? 'est' : ''}${it.id === ult ? ' ult' : ''}"><span class="mono h">${esc(fmtHora(it.t))}</span><span class="n"><b>${esc(it.k === 'caixa' ? it.desc : it.nome)}</b>${msg ? `<span class="msg mono">“${esc(msg)}”</span>` : ''}<span class="sub">${it.id === ult ? 'último lançado · ' : ''}${esc(info)}${it._est ? ' · desfeito' : ''}</span></span><span class="num v">${it.k === 'caixa' && it.tipo === 'despesa' ? '−' : ''}${moneyV(Number(it.total ?? it.valor) || 0)}</span>${it._est || !S.podeEscrever ? '' : `<button class="btn sm ghost" type="button" data-acao="desfazer" data-id="${esc(it.id)}" title="Desfazer este lançamento">${ico('undo')}</button>`}</li>`;
   }).join('')}</ol>`;
 }
 function mudarRap(i, campo, v) {
@@ -1946,21 +1978,24 @@ function lancarRapido(btn) {
   if (!S.podeEscrever) { toast('Seu acesso é só de leitura.', true); return; }
   const d = $('#rap-data')?.value || hoje();
   if (d > hoje()) { toast('Não dá para lançar num dia que ainda não chegou.', true); return; }
-  if (!btn.dataset.confirm) { btn.dataset.confirm = '1'; btn.textContent = 'Confirmar: lançar em ' + fmtData(d); setTimeout(() => { if (btn.isConnected) { delete btn.dataset.confirm; renderRapLista(); } }, 4000); return; }
+  // [vistoria 27/12/2026, item 6] lançar hoje é um toque só; outro dia ainda pede confirmação
+  if (d !== hoje() && !btn.dataset.confirm) { btn.dataset.confirm = '1'; btn.textContent = 'Confirmar: lançar em ' + fmtData(d); setTimeout(() => { if (btn.isConnected) { delete btn.dataset.confirm; renderRapLista(); } }, 4000); return; }
   const L = S.rap.linhas, fica = [], base = d === hoje() ? Date.now() : new Date(d + 'T12:00:00').getTime();
   let n = 0, total = 0;
   L.forEach((r, i) => {
     if (r.dup || faltasRap(r).e.length) { fica.push(r); return; }
     const s = r.sid ? S.servicos.get(r.sid) : null, v = r2(r.valor);
-    const item = r.tipo === 'serv'
+    const item = r.tipo === 'desp'
+      ? { id: rid(8), t: base + i, k: 'caixa', tipo: 'despesa', desc: r.nome || 'Saída de dinheiro', cat: r.cat || 'Outras despesas', valor: v, caixa: -v, pg: r.pg, u: S.uid || null }
+      : r.tipo === 'serv'
       ? { id: rid(8), t: base + i, k: 'serv', sid: s ? r.sid : null, nome: s ? s.nome : r.nome, cod: s?.cod || '', qtd: 1, vu: v, total: v, caixa: v, pg: r.pg, u: S.uid || null }
       : { id: rid(8), t: base + i, k: 'mov', tipo: 'saida', motivo: 'venda', pk: 'r:' + norm(r.nome).replace(/[^a-z0-9]+/g, '-'), cod: '', lido: '', nome: r.nome, mod: '', qtd: 1, vu: v, cu: r.custo > 0 ? r2(r.custo) : null, total: v, caixa: v, pg: r.pg, u: S.uid || null };
     if (r.pg === 'parcelado') item.parc = parcOk(r.parc);
-    aplicarTaxaCartao(item, v);
+    if (r.tipo !== 'desp') aplicarTaxaCartao(item, v);
     if (r.quem) item.quem = r.quem;
     marcarConta(item, r.lugar);
     item.obs = 'rápido: ' + r.orig; item.origem = 'rapido';
-    addItem(item, d); n++; total += v;
+    addItem(item, d); n++; total += r.tipo === 'desp' ? -v : v;
   });
   S.rap.linhas = fica;
   S.rap.txt = fica.map(r => r.orig).join('\n'); ls.set('rapTxt', S.rap.txt); ls.set('rapTxtDia', d); $('#rap-antigo')?.remove();
@@ -2643,7 +2678,7 @@ function renderBadges() {
   set('badge-pagar', vp); set('badge-receber', vr);
   set('badge-retornos', [...S.retornos.values()].filter(r => rtEstado(r) === 'chamar').length);
   set('badge-ordens', [...S.ordens.values()].filter(o => o.status === 'fila').length);
-  const nRot = pendentesRotinaHoje();
+  const nRot = telaOculta('rotina') ? 0 : pendentesRotinaHoje();
   set('badge-rotina', nRot);
   $('#btn-ajustes').dataset.tip = nRot ? `Configurações · ${nRot} tarefa${nRot > 1 ? 's' : ''} da rotina para hoje` : 'Configurações';
   $('#btn-ajustes-nome').textContent = 'Configurações: caixa, faturamento, balanço, preços, rotina e ajustes' + (nRot ? ` (${nRot} tarefa${nRot > 1 ? 's' : ''} da rotina para hoje)` : '');
@@ -3148,10 +3183,10 @@ VIEWS.caixa = () => {
   const pgs = FORMAS_CAIXA.map(([v, n]) => ({ n, ...(t.porPg[v] || { ent: 0, sai: 0 }) }));
   $('#c-pg').innerHTML = `<h2>Por forma de pagamento</h2><div class="tabela-wrap" style="border:0"><table class="t"><thead><tr><th>Forma</th><th class="num">Entrou</th><th class="num">Saiu</th><th class="num">Saldo</th></tr></thead><tbody>${pgs.map(o => `<tr><td>${esc(o.n)}</td><td class="num">${money(o.ent)}</td><td class="num">${money(o.sai)}</td><td class="num"><b>${sinal(o.ent - o.sai)}</b></td></tr>`).join('')}</tbody></table></div>`;
   const pl = {}; for (const it of l) { const cxv = Number(it.caixa) || 0; if (!cxv || it._est) continue; const k = lugarDe(it) || 'sem'; const o = pl[k] = pl[k] || { ent: 0, sai: 0 }; if (cxv > 0) o.ent += cxv; else o.sai += -cxv; }
-  const lgs = [...LUGARES, ['sem', 'Sem lugar (antes de 21/12)']].filter(([v]) => v !== 'sem' || pl.sem).map(([v, n]) => ({ n, ...(pl[v] || { ent: 0, sai: 0 }) }));
+  const lgs = [...LUGARES, ['direto', 'Direto ao fornecedor'], ['sem', 'Sem lugar marcado']].filter(([v]) => (v !== 'sem' && v !== 'direto') || pl[v]).map(([v, n]) => ({ n, ...(pl[v] || { ent: 0, sai: 0 }) }));
   $('#c-pg').insertAdjacentHTML('beforeend', `<h2 style="margin-top:16px">Por lugar: onde caiu</h2><p class="muted" style="font-size:13px;margin:0 0 6px">Bata com o extrato de cada conta e com o caixa físico no sábado.</p><div class="tabela-wrap" style="border:0"><table class="t" id="c-lugar"><thead><tr><th>Lugar</th><th class="num">Entrou</th><th class="num">Saiu</th><th class="num">Saldo</th></tr></thead><tbody>${lgs.map(o => `<tr><td>${esc(o.n)}</td><td class="num">${money(o.ent)}</td><td class="num">${money(o.sai)}</td><td class="num"><b>${sinal(o.ent - o.sai)}</b></td></tr>`).join('')}</tbody></table></div>`);
   const cx = l.filter(it => it.caixa);
-  $('#c-tab tbody').innerHTML = cx.length ? cx.slice(0, 400).map(it => `<tr class="${it._est ? 'est' : ''}"><td class="mono" style="white-space:nowrap">${fmtDM(it._d)} ${fmtHora(it.t)}</td><td class="nome"><b>${esc(it.k === 'caixa' ? it.desc : it.nome)}</b><span class="sub">${esc(descMov(it))}${it.k !== 'caixa' ? ' · ' + qn(it.qtd) + (it.k === 'serv' ? '×' : ' un.') : ''}</span></td><td>${esc(pgNome(it) || '—')}${lugarDe(it) ? `<span class="sub">${esc(LUGAR_NOME[lugarDe(it)])}</span>` : ''}</td><td class="num"><b>${sinal(it.caixa)}</b>${it.taxa > 0 ? `<span class="sub">taxa ${money(it.taxa)}</span>` : ''}</td></tr>`).join('') : `<tr><td colspan="4" class="vazio-t">Nada entrou ou saiu do caixa nesse período.</td></tr>`;
+  $('#c-tab tbody').innerHTML = cx.length ? cx.slice(0, 400).map(it => `<tr class="${it._est ? 'est' : ''}"><td class="mono" style="white-space:nowrap">${fmtDM(it._d)} ${fmtHora(it.t)}</td><td class="nome"><b>${esc(it.k === 'caixa' ? it.desc : it.nome)}</b><span class="sub">${esc(descMov(it))}${it.k !== 'caixa' ? ' · ' + qn(it.qtd) + (it.k === 'serv' ? '×' : ' un.') : ''}</span></td><td>${esc(pgNome(it) || '—')}${lugarDe(it) ? `<span class="sub">${esc(lugarNome(lugarDe(it)))}</span>` : ''}</td><td class="num"><b>${sinal(it.caixa)}</b>${it.taxa > 0 ? `<span class="sub">taxa ${money(it.taxa)}</span>` : ''}</td></tr>`).join('') : `<tr><td colspan="4" class="vazio-t">Nada entrou ou saiu do caixa nesse período.</td></tr>`;
 };
 function niceMax(v) { const e = Math.pow(10, Math.floor(Math.log10(v))); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; }
 function grafico(itens, de, ate, fA, fB, nA, nB, espelhado) {
@@ -3278,6 +3313,64 @@ function lucroPrejuizoHtml(itens) {
 
 
 /* ================= Balanço geral ================= */
+/* [vistoria 27/12/2026, item 9] fechamento da semana. O repositório é público: os valores do acordo entre as pessoas
+   NÃO ficam no código. Ficam em config/geral.fechamento no banco (só membros leem, só o dono muda):
+   { fixoBloco: pago por semana pelo bloco, em partes iguais; fixoLoja: pago por semana pela loja ao Bernardo }.
+   Bloco = mão de obra do Cláudio + alinhamento, balanceamento e troca de pneu do Fábio, dividido em 3 (loja, Cláudio, José).
+   Lucro de peças = venda − custo. Usa só o que já está lançado. */
+const fechCfg = () => { const c = S.config.fechamento || {}; return { fixoBloco: Number(c.fixoBloco) || 0, fixoLoja: Number(c.fixoLoja) || 0, ok: c.fixoBloco != null && c.fixoLoja != null }; };
+const ehBloco = it => { const q = quemDe(it); return q === 'claudio' || q === 'fabio' || (!q && /alinh|balanc|troca.*pneu|montagem|rodizio|rodízio/i.test(it.nome || '')); };
+function fechamentoSemana(l) {
+  const f = { bloco: 0, lucas: 0, bernardo: 0, semQuem: 0, nSemQuem: 0, outros: 0, vendas: 0, custo: 0, semCusto: 0, nSemCusto: 0, taxas: 0, desp: 0, porLugar: {} };
+  for (const it of l) {
+    if (it._est) continue;
+    const cx = Number(it.caixa) || 0;
+    if (cx) { const k = lugarDe(it) || 'sem'; const o = f.porLugar[k] = f.porLugar[k] || { ent: 0, sai: 0 }; if (cx > 0) o.ent += cx; else o.sai += -cx; }
+    if (it.taxa > 0) f.taxas += Number(it.taxa);
+    if (it.k === 'serv') {
+      const q = quemDe(it), v = Number(it.total) || 0;
+      if (ehBloco(it)) f.bloco += v; else if (q === 'lucas') f.lucas += v; else if (q === 'bernardo') f.bernardo += v;
+      else if (!q) { f.semQuem += v; f.nSemQuem++; } else f.outros += v;
+    }
+    if (it.k === 'mov' && it.tipo === 'saida' && it.motivo === 'venda') { f.vendas += it.total; if (it.cu > 0) f.custo += it.cu * it.qtd; else { f.semCusto += it.total; f.nSemCusto++; } }
+    if (it.k === 'caixa' && it.tipo === 'despesa') f.desp += Number(it.valor) || 0;
+  }
+  const cfg = fechCfg(), terco = r2(f.bloco / 3), fab = cfg.fixoBloco / 3; f.cfg = cfg;
+  f.parte = { loja: r2(terco - fab), claudio: r2(terco - fab), jose: r2(terco - fab) };
+  f.lucroPecas = r2(f.vendas - f.custo - f.semCusto);
+  f.loja = r2(f.parte.loja + f.lucroPecas - cfg.fixoLoja - f.taxas);
+  return f;
+}
+function renderFechamento(l, ini, fim) {
+  const box = $('#b-fech'); if (!box) return;
+  const f = fechamentoSemana(l), ate = fim > hoje() ? hoje() : fim;
+  const lin = (n, v, sub, forte) => `<tr${forte ? ' class="tot"' : ''}><td>${n}${sub ? `<span class="sub">${sub}</span>` : ''}</td><td class="num">${forte ? '<b>' : ''}${typeof v === 'string' ? v : sinal(v)}${forte ? '</b>' : ''}</td></tr>`;
+  const chave = k => `fech.${ini}.${k}`;
+  const lugares = [...LUGARES, ['direto', 'Direto ao fornecedor']].filter(([v]) => v !== 'direto' || f.porLugar.direto);
+  const alertas = [f.nSemQuem ? `${f.nSemQuem} serviço(s) sem quem fez (${moneyV(r2(f.semQuem))}): ficaram fora da divisão. Ligue em Colaboradores.` : '', f.nSemCusto ? `${f.nSemCusto} venda(s) de peça sem custo (${moneyV(r2(f.semCusto))}): entraram como lucro zero.` : '', f.porLugar.sem ? `${moneyV(r2(f.porLugar.sem.ent + f.porLugar.sem.sai))} sem lugar marcado.` : '', 'O João (aprendiz) e as despesas da loja ainda não entram nesta conta.'].filter(Boolean);
+  box.innerHTML = `<h2>Fechamento da semana</h2><p class="muted" style="font-size:13px;margin:0 0 8px">${fmtDM(ini)} a ${fmtDM(ate)}. Calculado com o que foi lançado, pelas regras da loja. Confira com o caderno do José antes de pagar.</p>
+    <div class="grid2 fech-grid"><div><table class="t fech"><tbody>
+      ${lin('Bloco do Cláudio', moneyV(r2(f.bloco)), 'mão de obra do Cláudio + alinhamento, balanceamento e troca de pneu do Fábio', true)}
+      ${lin('Parte da loja', f.parte.loja, `1/3 (${moneyV(r2(f.bloco / 3))}) − ${moneyV(r2(f.cfg.fixoBloco / 3))} do Fábio`)}
+      ${lin('Parte do Cláudio', f.parte.claudio, `1/3 − ${moneyV(r2(f.cfg.fixoBloco / 3))} do Fábio`)}
+      ${lin('Parte do José', f.parte.jose, `1/3 − ${moneyV(r2(f.cfg.fixoBloco / 3))} do Fábio`)}
+      ${lin('Fábio', moneyV(f.cfg.fixoBloco), 'pago em partes iguais pelos três')}
+      ${lin('Mão de obra do Lucas', moneyV(r2(f.lucas)), 'o acerto dele fica fora deste quadro', true)}
+      ${lin('Bernardo', moneyV(r2(f.cfg.fixoLoja + f.bernardo)), `fixo da semana + ${moneyV(r2(f.bernardo))} de mão de obra dele`, true)}
+      ${f.outros ? lin('Serviços de outros colaboradores', moneyV(r2(f.outros))) : ''}
+      ${lin('Peças, pneus e óleo vendidos', moneyV(r2(f.vendas)))}
+      ${lin('Custo dessas peças', -r2(f.custo))}
+      ${lin('Lucro de peças, pneus e óleo', f.lucroPecas, f.nSemCusto ? 'sem as vendas sem custo' : '', true)}
+      ${lin('Taxas da maquininha', -r2(f.taxas), 'saem da loja')}
+      ${lin('Resultado da loja na semana', f.loja, 'parte da loja + lucro de peças − Bernardo − taxas, antes das despesas', true)}
+    </tbody></table></div>
+    <div><div class="tabela-wrap" style="border:0"><table class="t fech-lugar"><thead><tr><th>Onde caiu</th><th class="num">Sistema</th><th class="num">Contado</th><th class="num">Diferença</th></tr></thead><tbody>
+      ${lugares.map(([v, n]) => { const o = f.porLugar[v] || { ent: 0, sai: 0 }, sis = r2(o.ent - o.sai), c = ls.get(chave(v), null), dif = c == null ? null : r2(c - sis); return `<tr><td>${esc(n)}</td><td class="num">${sinal(sis)}</td><td class="num"><input class="inp num" style="width:80px" inputmode="decimal" data-fech="${esc(chave(v))}" value="${c == null ? '' : esc(fmtIn(c))}" aria-label="Contado em ${esc(n)}"></td><td class="num">${dif == null ? '—' : `<b class="${Math.abs(dif) >= 0.01 ? 'red-txt' : ''}">${sinal(dif)}</b>`}</td></tr>`; }).join('')}
+    </tbody></table></div><p class="muted" style="font-size:12px">Digite o que o extrato ou a gaveta mostram. Fica só neste aparelho.</p></div></div>
+    ${!f.cfg.ok || S.dono ? `<div class="toolbar fech-cfg" style="align-items:flex-end">${!f.cfg.ok ? '<span class="red-txt" style="font-size:13px">Faltam os valores fixos da semana.</span>' : ''}${S.dono ? `<label class="f">Fixo do Fábio (R$/semana)<input class="inp num" style="width:110px" inputmode="decimal" data-fechcfg="fixoBloco" value="${esc(fmtIn(S.config.fechamento?.fixoBloco ?? ''))}"></label><label class="f">Fixo do Bernardo (R$/semana)<input class="inp num" style="width:110px" inputmode="decimal" data-fechcfg="fixoLoja" value="${esc(fmtIn(S.config.fechamento?.fixoLoja ?? ''))}"></label><span class="muted" style="font-size:12px">Ficam no banco, não no código. Só o dono muda.</span>` : ''}</div>` : ''}
+    ${alertas.length ? `<ul class="fech-alertas">${alertas.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+    <div class="toolbar"><button class="btn" type="button" data-acao="fech-imprimir">${ico('down')}Imprimir para o José</button></div>`;
+}
 VIEWS.balanco = () => {
   const ini = S.semana, fim = addDays(ini, 6), ate = fim > hoje() ? hoje() : fim;
   garantirPeriodo(addDays(ini, -7));
@@ -3301,6 +3394,7 @@ VIEWS.balanco = () => {
     dest('Serviço mais feito', servs[0]?.nome || '—', servs[0] ? `${qn(servs[0].qtd)} vez(es) · ${money(servs[0].total)}` : 'nenhum serviço') +
     dest('Dia mais forte', porDia[0] ? diaSemana(porDia[0][0]) : '—', porDia[0] ? `${fmtDM(porDia[0][0])} · ${money(porDia[0][1])}` : '—') +
     dest('Categoria que liderou', cats[0]?.[0] || '—', cats[0] ? `${money(cats[0][1])} · ${pct(r2(cats[0][1] / t.fat * 100))}` : '—');
+  renderFechamento(l, ini, fim);
   $('#b-quem').innerHTML = quemFezHtml(l, 'semana');
   $('#b-saiu').innerHTML = `<h2>O que saiu (vendas)</h2>${rankHtml(prods.slice(0, 8), 'Nenhum produto vendido na semana.', o => o.qtd, o => `${qn(o.qtd)} un.<small>${money(o.total)}</small>`)}`;
   $('#b-entrou').innerHTML = `<h2>O que entrou no estoque</h2>${rankHtml(entr.slice(0, 8), 'Nenhuma entrada na semana.', o => o.qtd, o => `${qn(o.qtd)} un.<small>${money(o.total)}</small>`)}`;
@@ -4805,8 +4899,11 @@ function abrirAjustes() {
   const tema = ls.get('tema', 'auto'), nRot = pendentesRotinaHoje();
   abrirDrawer(`<div class="pn-h"><div><h2>Configurações</h2><div class="sub">Gestão da loja e preferências deste sistema.</div></div><button class="btn sm ghost" type="button" data-acao="fechar-drawer" aria-label="Fechar">${ico('x')}</button></div>
     <section><h3>Gestão</h3><nav class="cfg-icones" aria-label="Telas de gestão">
-      ${TELAS_CONFIG.map(([tab, ic, nome]) => { const dica = nome + (tab === 'rotina' && nRot ? ` · ${nRot} tarefa${nRot > 1 ? 's' : ''} para hoje` : '') + (travada(tab) ? ' · pede senha' : ''); return `<a href="#${tab}" data-acao="fechar-drawer" data-tip="${esc(dica)}" aria-label="${esc(dica)}" ${S.tab === tab ? 'aria-current="page"' : ''}>${ico(ic)}${tab === 'rotina' && nRot ? `<span class="badge">${nRot > 99 ? '99+' : nRot}</span>` : ''}${travada(tab) ? `<span class="cad">${ico('lock')}</span>` : ''}</a>`; }).join('')}
+      ${TELAS_CONFIG.filter(([tab]) => !telaOculta(tab)).map(([tab, ic, nome]) => { const dica = nome + (tab === 'rotina' && nRot ? ` · ${nRot} tarefa${nRot > 1 ? 's' : ''} para hoje` : '') + (travada(tab) ? ' · pede senha' : ''); return `<a href="#${tab}" data-acao="fechar-drawer" data-tip="${esc(dica)}" aria-label="${esc(dica)}" ${S.tab === tab ? 'aria-current="page"' : ''}>${ico(ic)}${tab === 'rotina' && nRot ? `<span class="badge">${nRot > 99 ? '99+' : nRot}</span>` : ''}${travada(tab) ? `<span class="cad">${ico('lock')}</span>` : ''}</a>`; }).join('')}
     </nav></section>
+    <section><h3>Mais telas</h3><p class="muted" style="margin:0 0 6px;font-size:13px">Escondidas porque ainda não estão em uso. Os dados delas continuam guardados.</p>
+      <ul class="mais-telas">${TELAS_OCULTAS.map(t => `<li><a href="#${t}" data-acao="fechar-drawer">${esc(TELAS_NOMES[t] || t)}</a></li>`).join('')}</ul>
+      <label class="chk"><input type="checkbox" id="a-todas" ${ls.get('todasTelas', false) ? 'checked' : ''}>Mostrar todas as telas no menu (vale para este aparelho)</label></section>
     <section><h3>Aparência</h3><div class="tema-opts" role="radiogroup" aria-label="Tema">
       ${[['auto', 'Automático'], ['claro', 'Modo claro'], ['escuro', 'Modo noturno']].map(([v, n]) => `<button type="button" role="radio" data-acao="tema" data-v="${v}" aria-checked="${tema === v}"><span class="amostra ${v}"><i></i><span></span></span>${n}</button>`).join('')}
     </div><p class="muted" style="margin:0;font-size:13px">Automático segue o tema do Claude e do seu aparelho. A escolha vale para este navegador.</p>
@@ -5552,6 +5649,7 @@ function ligarUI() {
     const acoes = {
       'sug': () => { const sel = sugSel.lista[Number(a.dataset.i)]; const pref = $('#scan').value.match(/^(\d+(?:[.,]\d+)?)\s*[*xX]/); const q = pref ? parseNum(pref[1]) : lerQtd(); $('#scan').value = ''; fecharSug(); if (sel?.tipo === 'serv') registrarServico(sel.id, q); else if (sel) registrar(S.produtos.get(sel.k), q); $('#scan').focus(); },
       'rap-abrir': () => abrirRapido(),
+      'fech-imprimir': () => { document.body.classList.add('imprime-fech'); window.print(); setTimeout(() => document.body.classList.remove('imprime-fech'), 500); },
       'rap-ler': () => { S.rap.txt = $('#rap-txt').value; ls.set('rapTxt', S.rap.txt); ls.set('rapTxtDia', S.rap.data || hoje()); S.rap.linhas = lerRapido(S.rap.txt); renderRapLista(); },
       'rap-mic': () => micRapido(a),
       'rap-forcar': () => { const r = S.rap.linhas[Number(a.dataset.i)]; if (r) r.forcar = true; renderRapLista(); },
@@ -5588,7 +5686,7 @@ function ligarUI() {
       'var-del': () => { if (!podeConfig()) return avisoSoDono(); S.config.variaveis = S.config.variaveis.filter((_, i) => i !== Number(a.dataset.i)); mudarConfig({}); renderParamForm(); },
       'fat-real': () => { mudarConfig({ faturamento: parseNum(a.dataset.v) || 0 }); renderParamForm(); },
       'tema': () => { const v = a.dataset.v; ls.set('tema', v); aplicarTema(v); $$('[data-acao="tema"]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === v)); b.setAttribute('aria-checked', String(b.dataset.v === v)); }); },
-      'salvar-ajustes': () => { ls.set('som', $('#a-som').checked); ls.set('anim-carro', $('#a-anim') ? $('#a-anim').checked : true); mudarConfig({ loja: $('#a-loja').value.trim() }); fecharDrawer(); render(); toast('Configurações salvas.'); },
+      'salvar-ajustes': () => { const ta = $('#a-todas'); if (ta) { ls.set('todasTelas', ta.checked); aplicarOcultas(); } ls.set('som', $('#a-som').checked); ls.set('anim-carro', $('#a-anim') ? $('#a-anim').checked : true); mudarConfig({ loja: $('#a-loja').value.trim() }); fecharDrawer(); render(); toast('Configurações salvas.'); },
       'abrir-config': () => abrirAjustes(),
       'caixa-comecar': () => { if (!podeConfig()) return avisoSoDono(); S.caixaConfirma = true; render(); },
       'caixa-comecar-nao': () => { S.caixaConfirma = false; render(); },
@@ -5858,6 +5956,8 @@ function ligarUI() {
   });
   document.addEventListener('change', e => {
     const tg = e.target;
+    if (tg.dataset?.fechcfg && S.dono) { const v = tg.value.trim(); mudarConfig({ fechamento: { ...(S.config.fechamento || {}), [tg.dataset.fechcfg]: v ? parseNum(v) : null } }); setTimeout(() => VIEWS.balanco(), 300); return; }
+    if (tg.dataset?.fech) { const v = tg.value.trim(); ls.set(tg.dataset.fech, v ? parseNum(v) : null); VIEWS.balanco(); return; }
     if (tg.dataset?.rapI != null) { mudarRap(Number(tg.dataset.rapI), tg.dataset.rapF, tg.value); return; }
     if (tg.id?.startsWith('os-')) osMascara(tg, true);
     if (tg.dataset?.osresp) { osMudar(tg.dataset.osresp, { resp: tg.value || null }); toast(tg.value ? 'Passou para ' + nomeInteg(tg.value) + '. Mude a folha de pasta.' : 'Sem mecânico.'); render(); return; }
@@ -6006,8 +6106,9 @@ function assinar() {
   assinarCaixaDia();
 }
 async function iniciar() {
-  if (location.hash !== '#inicio') { try { history.replaceState(null, '', location.pathname + location.search + '#inicio'); } catch { location.hash = '#inicio'; } }
-  ligarUI(); aplicarRota(); render();
+  // [vistoria 27/12/2026, item 1] abre direto no Registrar (o carro 3D só carrega se alguém tocar na marca, em #inicio)
+  if (location.hash !== '#registrar') { try { history.replaceState(null, '', location.pathname + location.search + '#registrar'); } catch { location.hash = '#registrar'; } }
+  ligarUI(); aplicarOcultas(); $$('.in-atalhos a').forEach(a => { a.hidden = telaOculta((a.getAttribute('href') || '').slice(1)); }); aplicarRota(); render();
   if (S.tab === 'registrar') $('#scan').focus();
   const C = window.claude;
   if (!C || typeof C.use !== 'function') { modoTemporario('Este sistema precisa ser aberto pelo claude.ai, com a sua conta, para salvar os dados. Nada do que for feito aqui será guardado.'); return; }
