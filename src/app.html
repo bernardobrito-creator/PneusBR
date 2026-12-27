@@ -3315,10 +3315,11 @@ function lucroPrejuizoHtml(itens) {
 /* ================= Balanço geral ================= */
 /* [vistoria 27/12/2026, item 9] fechamento da semana. O repositório é público: os valores do acordo entre as pessoas
    NÃO ficam no código. Ficam em config/geral.fechamento no banco (só membros leem, só o dono muda):
-   { fixoBloco: pago por semana pelo bloco, em partes iguais; fixoLoja: pago por semana pela loja ao Bernardo }.
+   { fixoBloco: pago por semana pelo bloco, em partes iguais; fixoLoja: pago por semana pela loja ao Bernardo;
+     fixoJoao: pago por semana ao aprendiz, metade pela loja e metade pelo lado Lucas e Brenda }.
    Bloco = mão de obra do Cláudio + alinhamento, balanceamento e troca de pneu do Fábio, dividido em 3 (loja, Cláudio, José).
    Lucro de peças = venda − custo. Usa só o que já está lançado. */
-const fechCfg = () => { const c = S.config.fechamento || {}; return { fixoBloco: Number(c.fixoBloco) || 0, fixoLoja: Number(c.fixoLoja) || 0, ok: c.fixoBloco != null && c.fixoLoja != null }; };
+const fechCfg = () => { const c = S.config.fechamento || {}; return { fixoBloco: Number(c.fixoBloco) || 0, fixoLoja: Number(c.fixoLoja) || 0, fixoJoao: Number(c.fixoJoao) || 0, ok: c.fixoBloco != null && c.fixoLoja != null && c.fixoJoao != null }; };
 const ehBloco = it => { const q = quemDe(it); return q === 'claudio' || q === 'fabio' || (!q && /alinh|balanc|troca.*pneu|montagem|rodizio|rodízio/i.test(it.nome || '')); };
 function fechamentoSemana(l) {
   const f = { bloco: 0, lucas: 0, bernardo: 0, semQuem: 0, nSemQuem: 0, outros: 0, vendas: 0, custo: 0, semCusto: 0, nSemCusto: 0, taxas: 0, desp: 0, porLugar: {} };
@@ -3338,7 +3339,8 @@ function fechamentoSemana(l) {
   const cfg = fechCfg(), terco = r2(f.bloco / 3), fab = cfg.fixoBloco / 3; f.cfg = cfg;
   f.parte = { loja: r2(terco - fab), claudio: r2(terco - fab), jose: r2(terco - fab) };
   f.lucroPecas = r2(f.vendas - f.custo - f.semCusto);
-  f.loja = r2(f.parte.loja + f.lucroPecas - cfg.fixoLoja - f.taxas);
+  f.meioJoao = r2(cfg.fixoJoao / 2);
+  f.loja = r2(f.parte.loja + f.lucroPecas - cfg.fixoLoja - f.meioJoao - f.taxas);
   return f;
 }
 function renderFechamento(l, ini, fim) {
@@ -3347,7 +3349,7 @@ function renderFechamento(l, ini, fim) {
   const lin = (n, v, sub, forte) => `<tr${forte ? ' class="tot"' : ''}><td>${n}${sub ? `<span class="sub">${sub}</span>` : ''}</td><td class="num">${forte ? '<b>' : ''}${typeof v === 'string' ? v : sinal(v)}${forte ? '</b>' : ''}</td></tr>`;
   const chave = k => `fech.${ini}.${k}`;
   const lugares = [...LUGARES, ['direto', 'Direto ao fornecedor']].filter(([v]) => v !== 'direto' || f.porLugar.direto);
-  const alertas = [f.nSemQuem ? `${f.nSemQuem} serviço(s) sem quem fez (${moneyV(r2(f.semQuem))}): ficaram fora da divisão. Ligue em Colaboradores.` : '', f.nSemCusto ? `${f.nSemCusto} venda(s) de peça sem custo (${moneyV(r2(f.semCusto))}): entraram como lucro zero.` : '', f.porLugar.sem ? `${moneyV(r2(f.porLugar.sem.ent + f.porLugar.sem.sai))} sem lugar marcado.` : '', 'O João (aprendiz) e as despesas da loja ainda não entram nesta conta.'].filter(Boolean);
+  const alertas = [f.nSemQuem ? `${f.nSemQuem} serviço(s) sem quem fez (${moneyV(r2(f.semQuem))}): ficaram fora da divisão. Ligue em Colaboradores.` : '', f.nSemCusto ? `${f.nSemCusto} venda(s) de peça sem custo (${moneyV(r2(f.semCusto))}): entraram como lucro zero.` : '', f.porLugar.sem ? `${moneyV(r2(f.porLugar.sem.ent + f.porLugar.sem.sai))} sem lugar marcado.` : '', 'As despesas da loja ainda não entram nesta conta.'].filter(Boolean);
   box.innerHTML = `<h2>Fechamento da semana</h2><p class="muted" style="font-size:13px;margin:0 0 8px">${fmtDM(ini)} a ${fmtDM(ate)}. Calculado com o que foi lançado, pelas regras da loja. Confira com o caderno do José antes de pagar.</p>
     <div class="grid2 fech-grid"><div><table class="t fech"><tbody>
       ${lin('Bloco do Cláudio', moneyV(r2(f.bloco)), 'mão de obra do Cláudio + alinhamento, balanceamento e troca de pneu do Fábio', true)}
@@ -3356,18 +3358,21 @@ function renderFechamento(l, ini, fim) {
       ${lin('Parte do José', f.parte.jose, `1/3 − ${moneyV(r2(f.cfg.fixoBloco / 3))} do Fábio`)}
       ${lin('Fábio', moneyV(f.cfg.fixoBloco), 'pago em partes iguais pelos três')}
       ${lin('Mão de obra do Lucas', moneyV(r2(f.lucas)), 'o acerto dele fica fora deste quadro', true)}
+      ${lin('João', moneyV(f.cfg.fixoJoao), `metade da loja e metade do lado Lucas e Brenda (${moneyV(f.meioJoao)} cada)`)}
+      ${lin('Lucas e Brenda, depois do João', r2(f.lucas - f.meioJoao))}
       ${lin('Bernardo', moneyV(r2(f.cfg.fixoLoja + f.bernardo)), `fixo da semana + ${moneyV(r2(f.bernardo))} de mão de obra dele`, true)}
       ${f.outros ? lin('Serviços de outros colaboradores', moneyV(r2(f.outros))) : ''}
       ${lin('Peças, pneus e óleo vendidos', moneyV(r2(f.vendas)))}
       ${lin('Custo dessas peças', -r2(f.custo))}
       ${lin('Lucro de peças, pneus e óleo', f.lucroPecas, f.nSemCusto ? 'sem as vendas sem custo' : '', true)}
+      ${lin('Metade do João', -f.meioJoao, 'parte da loja')}
       ${lin('Taxas da maquininha', -r2(f.taxas), 'saem da loja')}
-      ${lin('Resultado da loja na semana', f.loja, 'parte da loja + lucro de peças − Bernardo − taxas, antes das despesas', true)}
+      ${lin('Resultado da loja na semana', f.loja, 'parte da loja + lucro de peças − Bernardo − metade do João − taxas, antes das despesas', true)}
     </tbody></table></div>
     <div><div class="tabela-wrap" style="border:0"><table class="t fech-lugar"><thead><tr><th>Onde caiu</th><th class="num">Sistema</th><th class="num">Contado</th><th class="num">Diferença</th></tr></thead><tbody>
       ${lugares.map(([v, n]) => { const o = f.porLugar[v] || { ent: 0, sai: 0 }, sis = r2(o.ent - o.sai), c = ls.get(chave(v), null), dif = c == null ? null : r2(c - sis); return `<tr><td>${esc(n)}</td><td class="num">${sinal(sis)}</td><td class="num"><input class="inp num" style="width:80px" inputmode="decimal" data-fech="${esc(chave(v))}" value="${c == null ? '' : esc(fmtIn(c))}" aria-label="Contado em ${esc(n)}"></td><td class="num">${dif == null ? '—' : `<b class="${Math.abs(dif) >= 0.01 ? 'red-txt' : ''}">${sinal(dif)}</b>`}</td></tr>`; }).join('')}
     </tbody></table></div><p class="muted" style="font-size:12px">Digite o que o extrato ou a gaveta mostram. Fica só neste aparelho.</p></div></div>
-    ${!f.cfg.ok || S.dono ? `<div class="toolbar fech-cfg" style="align-items:flex-end">${!f.cfg.ok ? '<span class="red-txt" style="font-size:13px">Faltam os valores fixos da semana.</span>' : ''}${S.dono ? `<label class="f">Fixo do Fábio (R$/semana)<input class="inp num" style="width:110px" inputmode="decimal" data-fechcfg="fixoBloco" value="${esc(fmtIn(S.config.fechamento?.fixoBloco ?? ''))}"></label><label class="f">Fixo do Bernardo (R$/semana)<input class="inp num" style="width:110px" inputmode="decimal" data-fechcfg="fixoLoja" value="${esc(fmtIn(S.config.fechamento?.fixoLoja ?? ''))}"></label><span class="muted" style="font-size:12px">Ficam no banco, não no código. Só o dono muda.</span>` : ''}</div>` : ''}
+    ${!f.cfg.ok || S.dono ? `<div class="toolbar fech-cfg" style="align-items:flex-end">${!f.cfg.ok ? '<span class="red-txt" style="font-size:13px">Faltam os valores fixos da semana.</span>' : ''}${S.dono ? `<label class="f">Fixo do Fábio (R$/semana)<input class="inp num" style="width:110px" inputmode="decimal" data-fechcfg="fixoBloco" value="${esc(fmtIn(S.config.fechamento?.fixoBloco ?? ''))}"></label><label class="f">Fixo do Bernardo (R$/semana)<input class="inp num" style="width:110px" inputmode="decimal" data-fechcfg="fixoLoja" value="${esc(fmtIn(S.config.fechamento?.fixoLoja ?? ''))}"></label><label class="f">Fixo do João (R$/semana)<input class="inp num" style="width:110px" inputmode="decimal" data-fechcfg="fixoJoao" value="${esc(fmtIn(S.config.fechamento?.fixoJoao ?? ''))}"></label><span class="muted" style="font-size:12px">Ficam no banco, não no código. Só o dono muda.</span>` : ''}</div>` : ''}
     ${alertas.length ? `<ul class="fech-alertas">${alertas.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
     <div class="toolbar"><button class="btn" type="button" data-acao="fech-imprimir">${ico('down')}Imprimir para o José</button></div>`;
 }

@@ -8,7 +8,7 @@ const dia = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.to
 const HOJE = dia(0), ONTEM = dia(-1);
 const sv = (id, nome, preco, cod) => ['servicos/' + id, { path: 'servicos/' + id, colecao: 'servicos', doc_id: id, data: { nome, preco, cod, ativo: true } }];
 const migr = Object.fromEntries([
-  ['config/geral', { path: 'config/geral', colecao: 'config', doc_id: 'geral', data: { loja: 'PneusBR', markup: 1.43, markupModo: 'planilha', arredondar: 'centavo', margem: 30, markupCat: {}, variaveis: [], taxaDebito: 2, taxaCredito: 4, fechamento: { fixoBloco: 300, fixoLoja: 250 } } }],
+  ['config/geral', { path: 'config/geral', colecao: 'config', doc_id: 'geral', data: { loja: 'PneusBR', markup: 1.43, markupModo: 'planilha', arredondar: 'centavo', margem: 30, markupCat: {}, variaveis: [], taxaDebito: 2, taxaCredito: 4, fechamento: { fixoBloco: 300, fixoLoja: 250, fixoJoao: 80 } } }],
   sv('s1', 'Alinhamento P', 80, 'S05'), sv('s2', 'Balanceamento (2)', 50, 'S03'), sv('s3', 'Alinhamento e balanceamento', 150, 'S06'), sv('s4', 'Troca de óleo', 40, 'S07')
 ]);
 const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
@@ -129,7 +129,7 @@ const ok = (c, m, out) => { if (!c) out.falhas.push(m); };
   // 4b) Balanço: fechamento da semana
   await A.evaluate(() => { location.hash = '#balanco'; }); await A.waitForTimeout(500);
   out.c.fech = await A.evaluate(() => document.querySelector('#b-fech')?.innerText.replace(/\s+/g, ' ') || '');
-  ok(/Bloco do Cláudio/.test(out.c.fech) && /Lucro de peças/.test(out.c.fech) && /onde caiu/i.test(out.c.fech), 'Balanço mostra o fechamento da semana', out);
+  ok(/Bloco do Cláudio/.test(out.c.fech) && /Lucro de peças/.test(out.c.fech) && /João metade da loja.*R\$ 80,00/.test(out.c.fech) && /onde caiu/i.test(out.c.fech), 'Balanço mostra o fechamento da semana', out);
   await A.screenshot({ path: path.join(SP, 'teste/rap4-fech.png'), fullPage: true });
 
   // 5) celular 390px sem rolagem lateral, nos dois temas
